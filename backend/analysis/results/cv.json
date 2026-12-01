@@ -1,0 +1,222 @@
+{
+  "model": {
+    "cold_load_s": 1.6130272309999327,
+    "warm_load_s": 0.09490657999992891,
+    "first_request_ms": 226.55829000007088,
+    "tau": 0.55
+  },
+  "test": {
+    "n": 167,
+    "accuracy": 0.6826347305389222,
+    "macro_f1": 0.6814019795108424,
+    "confusion": [
+      [
+        34,
+        11,
+        1
+      ],
+      [
+        13,
+        33,
+        9
+      ],
+      [
+        4,
+        15,
+        47
+      ]
+    ],
+    "per_class": {
+      "minor": {
+        "precision": 0.6666666666666666,
+        "recall": 0.7391304347826086,
+        "f1": 0.7010309278350515,
+        "support": 46
+      },
+      "moderate": {
+        "precision": 0.559322033898305,
+        "recall": 0.6,
+        "f1": 0.5789473684210527,
+        "support": 55
+      },
+      "severe": {
+        "precision": 0.8245614035087719,
+        "recall": 0.7121212121212122,
+        "f1": 0.7642276422764227,
+        "support": 66
+      }
+    },
+    "reported_accuracy": 0.6826347305389222,
+    "reported_macro_f1": 0.6814019795108424
+  },
+  "coverage": {
+    "accepted": 107,
+    "share": 0.6407185628742516,
+    "accepted_accuracy": 0.794392523364486,
+    "errors_total": 53,
+    "errors_auto_accepted": 22,
+    "manual_review": 60
+  },
+  "error_taxonomy": {
+    "over_estimated": 21,
+    "under_estimated": 32,
+    "classes": {
+      "severe->moderate": 15,
+      "moderate->minor": 13,
+      "minor->moderate": 11,
+      "moderate->severe": 9,
+      "severe->minor": 4,
+      "minor->severe": 1
+    },
+    "minor_to_severe": 1,
+    "severe_to_minor": 4,
+    "adjacent": 48
+  },
+  "money": {
+    "reference_car": {
+      "brand": "Hyundai",
+      "model": "Solaris",
+      "year": 2018,
+      "mileage": 85000,
+      "region": "Москва и МО",
+      "condition": "good"
+    },
+    "categories": [
+      "body",
+      "optics"
+    ],
+    "bonus": {
+      "minor": 0.0,
+      "moderate": 0.06,
+      "severe": 0.12
+    },
+    "mean_abs_rub": 8533.566037735849,
+    "max_abs_rub": 15595,
+    "mean_signed_rub": 2059.7924528301887,
+    "decision_flips": 0,
+    "errors": 53
+  },
+  "synthetic": {
+    "n": 30,
+    "auto_accepted": 22,
+    "classes": {
+      "minor": 25,
+      "moderate": 5
+    },
+    "by_kind": {
+      "noise": {
+        "n": 10,
+        "auto": 10,
+        "classes": {
+          "minor": 10
+        }
+      },
+      "solid": {
+        "n": 6,
+        "auto": 3,
+        "classes": {
+          "minor": 5,
+          "moderate": 1
+        }
+      },
+      "gradient": {
+        "n": 6,
+        "auto": 1,
+        "classes": {
+          "minor": 2,
+          "moderate": 4
+        }
+      },
+      "checker": {
+        "n": 4,
+        "auto": 4,
+        "classes": {
+          "minor": 4
+        }
+      },
+      "text": {
+        "n": 4,
+        "auto": 4,
+        "classes": {
+          "minor": 4
+        }
+      }
+    }
+  },
+  "robustness": {
+    "clean": {
+      "n": 60,
+      "accuracy": 0.7
+    },
+    "jpeg_q25": {
+      "n": 60,
+      "accuracy": 0.7166666666666667,
+      "changed_vs_clean": 5,
+      "auto_accepted_wrong": 7
+    },
+    "downscale_50": {
+      "n": 60,
+      "accuracy": 0.7166666666666667,
+      "changed_vs_clean": 10,
+      "auto_accepted_wrong": 11
+    },
+    "dark": {
+      "n": 60,
+      "accuracy": 0.7166666666666667,
+      "changed_vs_clean": 3,
+      "auto_accepted_wrong": 7
+    },
+    "rotate_90": {
+      "n": 60,
+      "accuracy": 0.6,
+      "changed_vs_clean": 23,
+      "auto_accepted_wrong": 18
+    },
+    "grayscale": {
+      "n": 60,
+      "accuracy": 0.7,
+      "changed_vs_clean": 7,
+      "auto_accepted_wrong": 6
+    }
+  },
+  "bundles": {
+    "n": 120,
+    "result": {
+      "minor": 74,
+      "severe": 20,
+      "moderate": 26
+    },
+    "auto": 20,
+    "severe_share": 0.16666666666666666
+  },
+  "latency": {
+    "per_photo_ms": {
+      "p50": 78.3,
+      "p95": 102.3,
+      "max": 122.5
+    },
+    "by_photo_count": {
+      "1": {
+        "p50": 75.16798599999674,
+        "p95": 103.97890100000495,
+        "max": 103.97890100000495
+      },
+      "3": {
+        "p50": 258.6468509999804,
+        "p95": 325.4812939999283,
+        "max": 325.4812939999283
+      },
+      "6": {
+        "p50": 423.44170000001213,
+        "p95": 519.9198149999802,
+        "max": 519.9198149999802
+      },
+      "12mp_photo": {
+        "bytes": 666220,
+        "p50": 269.66505749999214,
+        "max": 289.3293969999604
+      },
+      "test_image_bytes_median": 9138
+    }
+  }
+}

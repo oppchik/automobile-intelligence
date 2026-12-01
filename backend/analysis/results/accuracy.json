@@ -1,0 +1,3044 @@
+{
+  "text": {
+    "cases": 64,
+    "exact": 29,
+    "exact_rate": 0.453125,
+    "accidental_matches": 2,
+    "exact_in_scope": 29,
+    "cases_in_scope": 59,
+    "micro": {
+      "tp": 50,
+      "fp": 35,
+      "fn": 10,
+      "precision": 0.5882352941176471,
+      "recall": 0.8333333333333334,
+      "f1": 0.6896551724137931
+    },
+    "by_category": {
+      "body": {
+        "tp": 13,
+        "fp": 20,
+        "fn": 0,
+        "precision": 0.3939393939393939,
+        "recall": 1.0,
+        "f1": 0.5652173913043478
+      },
+      "optics": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.7272727272727273,
+        "f1": 0.8421052631578948
+      },
+      "electronics": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.7142857142857143,
+        "recall": 0.7142857142857143,
+        "f1": 0.7142857142857143
+      },
+      "suspension": {
+        "tp": 7,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.7,
+        "recall": 0.7777777777777778,
+        "f1": 0.7368421052631577
+      },
+      "engine": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.7777777777777778,
+        "recall": 0.7,
+        "f1": 0.7368421052631577
+      },
+      "paint": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      },
+      "frame": {
+        "tp": 4,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.4444444444444444,
+        "recall": 1.0,
+        "f1": 0.6153846153846153
+      }
+    },
+    "by_tag": {
+      "direct": {
+        "n": 20,
+        "exact": 20,
+        "mean_jaccard": 1.0
+      },
+      "multi": {
+        "n": 5,
+        "exact": 3,
+        "mean_jaccard": 0.8833333333333332
+      },
+      "location": {
+        "n": 4,
+        "exact": 0,
+        "mean_jaccard": 0.5416666666666666
+      },
+      "negation": {
+        "n": 4,
+        "exact": 0,
+        "mean_jaccard": 0.125
+      },
+      "fallback": {
+        "n": 2,
+        "exact": 0,
+        "mean_jaccard": 0.0
+      },
+      "substring": {
+        "n": 9,
+        "exact": 0,
+        "mean_jaccard": 0.05555555555555555
+      },
+      "inflection": {
+        "n": 5,
+        "exact": 3,
+        "mean_jaccard": 0.6
+      },
+      "synonym": {
+        "n": 7,
+        "exact": 1,
+        "mean_jaccard": 0.14285714285714285
+      },
+      "typo": {
+        "n": 3,
+        "exact": 2,
+        "mean_jaccard": 0.8333333333333334
+      },
+      "out_of_scope": {
+        "n": 5,
+        "exact": 0,
+        "mean_jaccard": 0.0
+      }
+    },
+    "error_classes": {
+      "fp_default_body": 12,
+      "fp_substring": 10,
+      "fn_synonym": 6,
+      "fp_location": 5,
+      "fp_negation": 5,
+      "fp_out_of_catalog": 3,
+      "fn_inflection": 2,
+      "fn_yo_letter": 1,
+      "fn_typo": 1
+    },
+    "primary_classes": {
+      "fp_substring": 9,
+      "fn_synonym": 6,
+      "fp_location": 5,
+      "fp_negation": 4,
+      "fp_default_body": 4,
+      "fp_out_of_catalog": 3,
+      "fn_inflection": 2,
+      "fn_yo_letter": 1,
+      "fn_typo": 1
+    },
+    "fallback_cases": 14,
+    "money": {
+      "n": 47,
+      "median_abs_pct": 0.0,
+      "max_abs_pct": 246.1,
+      "over_10pct": 15,
+      "decision_flips": 12,
+      "mean_error": 25288.17021276596,
+      "car": {
+        "brand": "Hyundai",
+        "model": "Solaris",
+        "year": 2018,
+        "mileage": 85000,
+        "region": "Москва и МО",
+        "condition": "good"
+      }
+    },
+    "spurious_cost_on_clean": {
+      "n": 12,
+      "nonzero": 12,
+      "mean": 145140.66666666666,
+      "max": 196474
+    },
+    "spurious_cost_out_of_scope": {
+      "n": 5,
+      "nonzero": 5,
+      "mean": 124458,
+      "max": 132858
+    },
+    "rows": [
+      {
+        "id": "d01",
+        "tag": "direct",
+        "text": "ДТП, удар в переднюю часть, повреждены бампер, капот и фара",
+        "expected": [
+          "body",
+          "optics"
+        ],
+        "predicted": [
+          "body",
+          "optics"
+        ],
+        "keyword_hits": [
+          "body",
+          "optics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 180458,
+        "expected_cost": 180458,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d02",
+        "tag": "direct",
+        "text": "Вмятина на двери и поцарапан бампер",
+        "expected": [
+          "body",
+          "paint"
+        ],
+        "predicted": [
+          "body",
+          "paint"
+        ],
+        "keyword_hits": [
+          "body",
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 196474,
+        "expected_cost": 196474,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d03",
+        "tag": "direct",
+        "text": "Сильная вмятина на капоте",
+        "expected": [
+          "body"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [
+          "body"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 132858,
+        "expected_cost": 132858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d04",
+        "tag": "direct",
+        "text": "Разбита фара, треснула решётка",
+        "expected": [
+          "optics"
+        ],
+        "predicted": [
+          "optics"
+        ],
+        "keyword_hits": [
+          "optics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 53450,
+        "expected_cost": 53450,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d05",
+        "tag": "direct",
+        "text": "Стучит двигатель, перегрев",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "engine"
+        ],
+        "keyword_hits": [
+          "engine"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 130394,
+        "expected_cost": 130394,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d06",
+        "tag": "direct",
+        "text": "Течёт масло из двигателя",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "engine"
+        ],
+        "keyword_hits": [
+          "engine"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 130394,
+        "expected_cost": 130394,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d07",
+        "tag": "direct",
+        "text": "Дымит мотор, перегрев",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "engine"
+        ],
+        "keyword_hits": [
+          "engine"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 130394,
+        "expected_cost": 130394,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d08",
+        "tag": "direct",
+        "text": "Ошибка датчика, проблемы с проводкой",
+        "expected": [
+          "electronics"
+        ],
+        "predicted": [
+          "electronics"
+        ],
+        "keyword_hits": [
+          "electronics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 51602,
+        "expected_cost": 51602,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d09",
+        "tag": "direct",
+        "text": "Повреждена подвеска, погнут рычаг",
+        "expected": [
+          "suspension"
+        ],
+        "predicted": [
+          "suspension"
+        ],
+        "keyword_hits": [
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 90858,
+        "expected_cost": 90858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d10",
+        "tag": "direct",
+        "text": "Лопнула стойка стабилизатора",
+        "expected": [
+          "suspension"
+        ],
+        "predicted": [
+          "suspension"
+        ],
+        "keyword_hits": [
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 90858,
+        "expected_cost": 90858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d11",
+        "tag": "direct",
+        "text": "Скол лака и царапина на крыле",
+        "expected": [
+          "body",
+          "paint"
+        ],
+        "predicted": [
+          "body",
+          "paint"
+        ],
+        "keyword_hits": [
+          "body",
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 196474,
+        "expected_cost": 196474,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d12",
+        "tag": "direct",
+        "text": "Повело лонжерон после удара",
+        "expected": [
+          "frame"
+        ],
+        "predicted": [
+          "frame"
+        ],
+        "keyword_hits": [
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 186730,
+        "expected_cost": 186730,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d13",
+        "tag": "direct",
+        "text": "Сработали подушки безопасности, airbag",
+        "expected": [
+          "frame"
+        ],
+        "predicted": [
+          "frame"
+        ],
+        "keyword_hits": [
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 186730,
+        "expected_cost": 186730,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d14",
+        "tag": "direct",
+        "text": "Автомобиль горел, пожар в моторном отсеке",
+        "expected": [
+          "engine",
+          "frame"
+        ],
+        "predicted": [
+          "engine",
+          "frame"
+        ],
+        "keyword_hits": [
+          "engine",
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 311274,
+        "expected_cost": 311274,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "sell",
+        "decision_predicted": "sell",
+        "decision_flip": false
+      },
+      {
+        "id": "d15",
+        "tag": "direct",
+        "text": "Потёртость лакокрасочного покрытия",
+        "expected": [
+          "paint"
+        ],
+        "predicted": [
+          "paint"
+        ],
+        "keyword_hits": [
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 69466,
+        "expected_cost": 69466,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d16",
+        "tag": "direct",
+        "text": "Не работают парковочные датчики",
+        "expected": [
+          "electronics"
+        ],
+        "predicted": [
+          "electronics"
+        ],
+        "keyword_hits": [
+          "electronics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 51602,
+        "expected_cost": 51602,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d17",
+        "tag": "direct",
+        "text": "Разбито переднее крыло и дверь",
+        "expected": [
+          "body"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [
+          "body"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 132858,
+        "expected_cost": 132858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "d18",
+        "tag": "direct",
+        "text": "Помутнела оптика, не горит фара",
+        "expected": [
+          "optics"
+        ],
+        "predicted": [
+          "optics"
+        ],
+        "keyword_hits": [
+          "optics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 53450,
+        "expected_cost": 53450,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d19",
+        "tag": "direct",
+        "text": "Пробит радиатор охлаждения",
+        "expected": [
+          "suspension"
+        ],
+        "predicted": [
+          "suspension"
+        ],
+        "keyword_hits": [
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 90858,
+        "expected_cost": 90858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "d20",
+        "tag": "direct",
+        "text": "Стучит подвеска на кочках, колесо виляет",
+        "expected": [
+          "suspension"
+        ],
+        "predicted": [
+          "suspension"
+        ],
+        "keyword_hits": [
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 90858,
+        "expected_cost": 90858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "m01",
+        "tag": "multi",
+        "text": "Попал в ДТП: смят передний бампер, разбита левая фара, треснула решётка радиатора, повело лонжерон",
+        "expected": [
+          "body",
+          "frame",
+          "optics"
+        ],
+        "predicted": [
+          "body",
+          "frame",
+          "optics",
+          "suspension"
+        ],
+        "keyword_hits": [
+          "body",
+          "frame",
+          "optics",
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "suspension"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.75,
+        "predicted_cost": 446346,
+        "expected_cost": 361338,
+        "cost_error": 85008,
+        "cost_error_pct": 23.5,
+        "decision_expected": "sell",
+        "decision_predicted": "sell",
+        "decision_flip": false
+      },
+      {
+        "id": "m02",
+        "tag": "multi",
+        "text": "Удар в бок: две двери в вмятинах, царапины по всему боку",
+        "expected": [
+          "body",
+          "paint"
+        ],
+        "predicted": [
+          "body",
+          "paint"
+        ],
+        "keyword_hits": [
+          "body",
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 196474,
+        "expected_cost": 196474,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "m03",
+        "tag": "multi",
+        "text": "После наезда на яму гнёт колесо, стучит подвеска, горит ошибка ABS",
+        "expected": [
+          "electronics",
+          "suspension"
+        ],
+        "predicted": [
+          "electronics",
+          "suspension"
+        ],
+        "keyword_hits": [
+          "electronics",
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 136610,
+        "expected_cost": 136610,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "m04",
+        "tag": "multi",
+        "text": "Перегрелся двигатель, закипел радиатор, пар из-под капота",
+        "expected": [
+          "engine",
+          "suspension"
+        ],
+        "predicted": [
+          "body",
+          "engine",
+          "suspension"
+        ],
+        "keyword_hits": [
+          "body",
+          "engine",
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_location",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_location"
+        ],
+        "jaccard": 0.667,
+        "predicted_cost": 342410,
+        "expected_cost": 215402,
+        "cost_error": 127008,
+        "cost_error_pct": 59.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "sell",
+        "decision_flip": true
+      },
+      {
+        "id": "m05",
+        "tag": "multi",
+        "text": "Разбит бампер и фара, сломан датчик парковки",
+        "expected": [
+          "body",
+          "electronics",
+          "optics"
+        ],
+        "predicted": [
+          "body",
+          "electronics",
+          "optics"
+        ],
+        "keyword_hits": [
+          "body",
+          "electronics",
+          "optics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 226210,
+        "expected_cost": 226210,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "l01",
+        "tag": "location",
+        "text": "Течёт масло из-под капота",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "body",
+          "engine"
+        ],
+        "keyword_hits": [
+          "body",
+          "engine"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_location",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_location"
+        ],
+        "jaccard": 0.5,
+        "predicted_cost": 257402,
+        "expected_cost": 130394,
+        "cost_error": 127008,
+        "cost_error_pct": 97.4,
+        "decision_expected": "repair",
+        "decision_predicted": "inspect",
+        "decision_flip": true
+      },
+      {
+        "id": "l02",
+        "tag": "location",
+        "text": "Поцарапал бампер на парковке",
+        "expected": [
+          "body",
+          "paint"
+        ],
+        "predicted": [
+          "body",
+          "electronics",
+          "paint"
+        ],
+        "keyword_hits": [
+          "body",
+          "electronics",
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_location",
+        "accidental_match": false,
+        "fp": [
+          "electronics"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_location"
+        ],
+        "jaccard": 0.667,
+        "predicted_cost": 242226,
+        "expected_cost": 196474,
+        "cost_error": 45752,
+        "cost_error_pct": 23.3,
+        "decision_expected": "repair",
+        "decision_predicted": "inspect",
+        "decision_flip": true
+      },
+      {
+        "id": "l03",
+        "tag": "location",
+        "text": "Стоял на парковке, кто-то ударил в дверь, вмятина",
+        "expected": [
+          "body"
+        ],
+        "predicted": [
+          "body",
+          "electronics"
+        ],
+        "keyword_hits": [
+          "body",
+          "electronics"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_location",
+        "accidental_match": false,
+        "fp": [
+          "electronics"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_location"
+        ],
+        "jaccard": 0.5,
+        "predicted_cost": 178610,
+        "expected_cost": 132858,
+        "cost_error": 45752,
+        "cost_error_pct": 34.4,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "l04",
+        "tag": "location",
+        "text": "Дым из-под капота, закончилось масло",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "body",
+          "engine"
+        ],
+        "keyword_hits": [
+          "body",
+          "engine"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_location",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_location"
+        ],
+        "jaccard": 0.5,
+        "predicted_cost": 257402,
+        "expected_cost": 130394,
+        "cost_error": 127008,
+        "cost_error_pct": 97.4,
+        "decision_expected": "repair",
+        "decision_predicted": "inspect",
+        "decision_flip": true
+      },
+      {
+        "id": "n01",
+        "tag": "negation",
+        "text": "Без царапин и вмятин, всё в порядке",
+        "expected": [],
+        "predicted": [
+          "body",
+          "paint"
+        ],
+        "keyword_hits": [
+          "body",
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_negation",
+        "accidental_match": false,
+        "fp": [
+          "body",
+          "paint"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_negation",
+          "fp_negation"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 196474,
+        "expected_cost": 0,
+        "cost_error": 196474
+      },
+      {
+        "id": "n02",
+        "tag": "negation",
+        "text": "Менял масло, двигатель в порядке",
+        "expected": [],
+        "predicted": [
+          "engine"
+        ],
+        "keyword_hits": [
+          "engine"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_negation",
+        "accidental_match": false,
+        "fp": [
+          "engine"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_negation"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 130394,
+        "expected_cost": 0,
+        "cost_error": 130394
+      },
+      {
+        "id": "n03",
+        "tag": "negation",
+        "text": "Бампер целый, фары целые, только датчик парковки пищит",
+        "expected": [
+          "electronics"
+        ],
+        "predicted": [
+          "body",
+          "electronics"
+        ],
+        "keyword_hits": [
+          "body",
+          "electronics"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_negation",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_negation"
+        ],
+        "jaccard": 0.5,
+        "predicted_cost": 178610,
+        "expected_cost": 51602,
+        "cost_error": 127008,
+        "cost_error_pct": 246.1,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "n04",
+        "tag": "fallback",
+        "text": "Повреждений нет, продаю в идеальном состоянии",
+        "expected": [],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fp_default_body",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 0,
+        "cost_error": 132858
+      },
+      {
+        "id": "n05",
+        "tag": "fallback",
+        "text": "Хочу узнать рыночную цену, машина без дефектов",
+        "expected": [],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fp_default_body",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 0,
+        "cost_error": 132858
+      },
+      {
+        "id": "n06",
+        "tag": "negation",
+        "text": "Дверь и капот не крашены, ДТП не было",
+        "expected": [],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [
+          "body"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_negation",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_negation"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 0,
+        "cost_error": 132858
+      },
+      {
+        "id": "s01",
+        "tag": "substring",
+        "text": "Установил рамку номера, всё работает",
+        "expected": [],
+        "predicted": [
+          "frame"
+        ],
+        "keyword_hits": [
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "frame"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 186730,
+        "expected_cost": 0,
+        "cost_error": 186730
+      },
+      {
+        "id": "s02",
+        "tag": "substring",
+        "text": "Панорамная крыша протекает",
+        "expected": [],
+        "predicted": [
+          "frame"
+        ],
+        "keyword_hits": [
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "frame"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 186730,
+        "expected_cost": 0,
+        "cost_error": 186730
+      },
+      {
+        "id": "s03",
+        "tag": "substring",
+        "text": "Купил по программе трейд-ин, нужна оценка",
+        "expected": [],
+        "predicted": [
+          "frame"
+        ],
+        "keyword_hits": [
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "frame"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 186730,
+        "expected_cost": 0,
+        "cost_error": 186730
+      },
+      {
+        "id": "s04",
+        "tag": "substring",
+        "text": "Дымчатая тонировка стёкол отклеилась",
+        "expected": [],
+        "predicted": [
+          "engine"
+        ],
+        "keyword_hits": [
+          "engine"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "engine"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 130394,
+        "expected_cost": 0,
+        "cost_error": 130394
+      },
+      {
+        "id": "s05",
+        "tag": "substring",
+        "text": "Подушка сиденья порвана",
+        "expected": [],
+        "predicted": [
+          "frame"
+        ],
+        "keyword_hits": [
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "frame"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 186730,
+        "expected_cost": 0,
+        "cost_error": 186730
+      },
+      {
+        "id": "s06",
+        "tag": "substring",
+        "text": "Скол на лобовом стекле",
+        "expected": [],
+        "predicted": [
+          "paint"
+        ],
+        "keyword_hits": [
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "paint"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 69466,
+        "expected_cost": 0,
+        "cost_error": 69466
+      },
+      {
+        "id": "s07",
+        "tag": "substring",
+        "text": "Лакированная панель салона потрескалась",
+        "expected": [],
+        "predicted": [
+          "paint"
+        ],
+        "keyword_hits": [
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "paint"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 69466,
+        "expected_cost": 0,
+        "cost_error": 69466
+      },
+      {
+        "id": "s08",
+        "tag": "substring",
+        "text": "Нужна регулировка геометрии колёс, развал-схождение",
+        "expected": [
+          "suspension"
+        ],
+        "predicted": [
+          "frame"
+        ],
+        "keyword_hits": [
+          "frame"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fn_yo_letter",
+        "accidental_match": false,
+        "fp": [
+          "frame"
+        ],
+        "fn": [
+          "suspension"
+        ],
+        "error_classes": [
+          "fn_yo_letter",
+          "fp_substring"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 186730,
+        "expected_cost": 90858,
+        "cost_error": 95872,
+        "cost_error_pct": 105.5,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "s09",
+        "tag": "substring",
+        "text": "Решётка радиатора треснула",
+        "expected": [
+          "optics"
+        ],
+        "predicted": [
+          "optics",
+          "suspension"
+        ],
+        "keyword_hits": [
+          "optics",
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_substring",
+        "accidental_match": false,
+        "fp": [
+          "suspension"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_substring"
+        ],
+        "jaccard": 0.5,
+        "predicted_cost": 138458,
+        "expected_cost": 53450,
+        "cost_error": 85008,
+        "cost_error_pct": 159.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "i01",
+        "tag": "inflection",
+        "text": "Разбил фару",
+        "expected": [
+          "optics"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_inflection",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "optics"
+        ],
+        "error_classes": [
+          "fn_inflection",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 53450,
+        "cost_error": 79408,
+        "cost_error_pct": 148.6,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "i02",
+        "tag": "inflection",
+        "text": "Треснули фары",
+        "expected": [
+          "optics"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_inflection",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "optics"
+        ],
+        "error_classes": [
+          "fn_inflection",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 53450,
+        "cost_error": 79408,
+        "cost_error_pct": 148.6,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "i03",
+        "tag": "inflection",
+        "text": "Не горит левая фара",
+        "expected": [
+          "optics"
+        ],
+        "predicted": [
+          "optics"
+        ],
+        "keyword_hits": [
+          "optics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 53450,
+        "expected_cost": 53450,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "i04",
+        "tag": "inflection",
+        "text": "Разбит правый фонарь",
+        "expected": [
+          "optics"
+        ],
+        "predicted": [
+          "optics"
+        ],
+        "keyword_hits": [
+          "optics"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 53450,
+        "expected_cost": 53450,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "i05",
+        "tag": "synonym",
+        "text": "Сломан парктроник",
+        "expected": [
+          "electronics"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_synonym",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "electronics"
+        ],
+        "error_classes": [
+          "fn_synonym",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 51602,
+        "cost_error": 81256,
+        "cost_error_pct": 157.5,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "i06",
+        "tag": "synonym",
+        "text": "Горит значок ABS",
+        "expected": [
+          "electronics"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_synonym",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "electronics"
+        ],
+        "error_classes": [
+          "fn_synonym",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 51602,
+        "cost_error": 81256,
+        "cost_error_pct": 157.5,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "i07",
+        "tag": "synonym",
+        "text": "Горит чек, машина троит",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_synonym",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "engine"
+        ],
+        "error_classes": [
+          "fn_synonym",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 130394,
+        "cost_error": 2464,
+        "cost_error_pct": 1.9,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "i08",
+        "tag": "synonym",
+        "text": "Не заводится, стартер крутит",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_synonym",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "engine"
+        ],
+        "error_classes": [
+          "fn_synonym",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 130394,
+        "cost_error": 2464,
+        "cost_error_pct": 1.9,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "i09",
+        "tag": "synonym",
+        "text": "Хруст в передней подвеске",
+        "expected": [
+          "suspension"
+        ],
+        "predicted": [
+          "suspension"
+        ],
+        "keyword_hits": [
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 90858,
+        "expected_cost": 90858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "i10",
+        "tag": "synonym",
+        "text": "Бьёт руль на скорости",
+        "expected": [
+          "suspension"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_synonym",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "suspension"
+        ],
+        "error_classes": [
+          "fn_synonym",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 90858,
+        "cost_error": 42000,
+        "cost_error_pct": 46.2,
+        "decision_expected": "inspect",
+        "decision_predicted": "repair",
+        "decision_flip": true
+      },
+      {
+        "id": "i11",
+        "tag": "synonym",
+        "text": "Течёт антифриз",
+        "expected": [
+          "engine"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fn_synonym",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [
+          "engine"
+        ],
+        "error_classes": [
+          "fn_synonym",
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 130394,
+        "cost_error": 2464,
+        "cost_error_pct": 1.9,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "t01",
+        "tag": "typo",
+        "text": "Разбит бомпер",
+        "expected": [
+          "body"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": true,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 132858,
+        "expected_cost": 132858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "t02",
+        "tag": "typo",
+        "text": "Помят каппот",
+        "expected": [
+          "body"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": true,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 132858,
+        "expected_cost": 132858,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "t03",
+        "tag": "typo",
+        "text": "Повреждена фоара и крыло",
+        "expected": [
+          "body",
+          "optics"
+        ],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [
+          "body"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fn_typo",
+        "accidental_match": false,
+        "fp": [],
+        "fn": [
+          "optics"
+        ],
+        "error_classes": [
+          "fn_typo"
+        ],
+        "jaccard": 0.5,
+        "predicted_cost": 132858,
+        "expected_cost": 180458,
+        "cost_error": -47600,
+        "cost_error_pct": -26.4,
+        "decision_expected": "repair",
+        "decision_predicted": "repair",
+        "decision_flip": false
+      },
+      {
+        "id": "t04",
+        "tag": "inflection",
+        "text": "Расцарапали весь бок",
+        "expected": [
+          "paint"
+        ],
+        "predicted": [
+          "paint"
+        ],
+        "keyword_hits": [
+          "paint"
+        ],
+        "from_fallback": false,
+        "exact": true,
+        "primary_class": null,
+        "accidental_match": false,
+        "fp": [],
+        "fn": [],
+        "error_classes": [],
+        "jaccard": 1.0,
+        "predicted_cost": 69466,
+        "expected_cost": 69466,
+        "cost_error": 0,
+        "cost_error_pct": 0.0,
+        "decision_expected": "inspect",
+        "decision_predicted": "inspect",
+        "decision_flip": false
+      },
+      {
+        "id": "o01",
+        "tag": "out_of_scope",
+        "text": "Ударили сзади, смят задний бампер и багажник",
+        "expected": [],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [
+          "body"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_out_of_catalog",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_out_of_catalog"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 0,
+        "cost_error": 132858
+      },
+      {
+        "id": "o02",
+        "tag": "out_of_scope",
+        "text": "Разбито заднее крыло и задняя дверь",
+        "expected": [],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [
+          "body"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_out_of_catalog",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_out_of_catalog"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 0,
+        "cost_error": 132858
+      },
+      {
+        "id": "o03",
+        "tag": "out_of_scope",
+        "text": "Треснуло лобовое стекло",
+        "expected": [],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fp_default_body",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 0,
+        "cost_error": 132858
+      },
+      {
+        "id": "o04",
+        "tag": "out_of_scope",
+        "text": "Прокол шины, спустило колесо",
+        "expected": [],
+        "predicted": [
+          "suspension"
+        ],
+        "keyword_hits": [
+          "suspension"
+        ],
+        "from_fallback": false,
+        "exact": false,
+        "primary_class": "fp_out_of_catalog",
+        "accidental_match": false,
+        "fp": [
+          "suspension"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_out_of_catalog"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 90858,
+        "expected_cost": 0,
+        "cost_error": 90858
+      },
+      {
+        "id": "o05",
+        "tag": "out_of_scope",
+        "text": "Заклинило коробку передач",
+        "expected": [],
+        "predicted": [
+          "body"
+        ],
+        "keyword_hits": [],
+        "from_fallback": true,
+        "exact": false,
+        "primary_class": "fp_default_body",
+        "accidental_match": false,
+        "fp": [
+          "body"
+        ],
+        "fn": [],
+        "error_classes": [
+          "fp_default_body"
+        ],
+        "jaccard": 0.0,
+        "predicted_cost": 132858,
+        "expected_cost": 0,
+        "cost_error": 132858
+      }
+    ]
+  },
+  "estimate_reference": {
+    "n": 9,
+    "max_abs_diff": 0.0,
+    "rows": [
+      {
+        "stage": "reference_estimate",
+        "model": "Granta",
+        "variant": "dealer",
+        "expected": 106045.92,
+        "actual": 106045.92,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Granta",
+        "variant": "independent",
+        "expected": 73447.2,
+        "actual": 73447.2,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Granta",
+        "variant": "used",
+        "expected": 48784.8,
+        "actual": 48784.8,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Camry",
+        "variant": "dealer",
+        "expected": 574886.16,
+        "actual": 574886.16,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Camry",
+        "variant": "independent",
+        "expected": 389987.6,
+        "actual": 389987.6,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Camry",
+        "variant": "used",
+        "expected": 256931.6,
+        "actual": 256931.6,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Solaris",
+        "variant": "dealer",
+        "expected": 186939.8,
+        "actual": 186939.8,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Solaris",
+        "variant": "independent",
+        "expected": 116615.0,
+        "actual": 116615.0,
+        "abs_diff": 0.0
+      },
+      {
+        "stage": "reference_estimate",
+        "model": "Solaris",
+        "variant": "used",
+        "expected": 116615.0,
+        "actual": 116615.0,
+        "abs_diff": 0.0
+      }
+    ]
+  },
+  "estimate_grid": {
+    "n": 51816,
+    "stats": {
+      "variant_sum_ok": 51816,
+      "amounts_sum_ok": 51816,
+      "order_ok": 51816,
+      "used_equals_independent": 1224,
+      "as_is_floor_hit": 27374,
+      "as_is_gt_after": 0,
+      "repair_gt_after_value": 603,
+      "repair_gt_half_after_value": 22189,
+      "severity_capped": 17952,
+      "scenario3_negative": 24912,
+      "scenario2_negative": 603
+    },
+    "decisions": {
+      "repair": 7439,
+      "inspect": 10645,
+      "sell": 33732
+    },
+    "repair_ratio": {
+      "median": 0.4614418557778184,
+      "p90": 0.755371178998104,
+      "max": 1.280520366230668
+    }
+  },
+  "js_parity": {
+    "cases": 400,
+    "mismatched": 0,
+    "category_mismatches": 0,
+    "max_abs_diff": 4.656612873077393e-10
+  },
+  "price_parsing": {
+    "n": 40,
+    "verdicts": {
+      "ok": 27,
+      "false_reject": 13
+    },
+    "errors": {
+      "false_reject:abbrev": 5,
+      "false_reject:separator": 3,
+      "false_reject:extra_text": 1,
+      "false_reject:scale": 4
+    },
+    "valid_cases": 26,
+    "valid_accepted": 13,
+    "rows": [
+      {
+        "stage": "price_parsing",
+        "input": "850000",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850000'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "850000.0",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000 ₽'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850\\xa0000 руб.'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850\\u202f000 ₽'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850000 руб'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000 рублей'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850000,00 RUB'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000.00'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'1 200 000 ₽'",
+        "expected": 1200000,
+        "actual": 1200000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'８５００００'",
+        "expected": 850000,
+        "actual": 850000,
+        "tag": "plain",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000 р.'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "abbrev",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000р'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "abbrev",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850000 р'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "abbrev",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'₽850 000'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "abbrev",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'RUB 850000'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "abbrev",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850.000'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "separator",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850,000'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "separator",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850  000'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "separator",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000 ₽ (торг)'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "extra_text",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'0,85 млн'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "scale",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'1,2 млн ₽'",
+        "expected": 1200000,
+        "actual": null,
+        "tag": "scale",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 тыс.'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "scale",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850к'",
+        "expected": 850000,
+        "actual": null,
+        "tag": "scale",
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'от 850000'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 000 - 900 000'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'Договорная'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850000.50'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'-850000'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "0",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "True",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'$12 000'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'12 000 USD'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'8 5 0 0 0 0'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "'850 00'",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "''",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "None",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      },
+      {
+        "stage": "price_parsing",
+        "input": "nan",
+        "expected": null,
+        "actual": null,
+        "tag": "invalid",
+        "verdict": "ok"
+      }
+    ]
+  },
+  "listing_parsing": {
+    "n": 19,
+    "verdicts": {
+      "ok": 14,
+      "false_reject": 4,
+      "false_accept": 1
+    },
+    "normalized_but_unmatched": 5,
+    "alias": [
+      {
+        "kind": "region",
+        "canonical": "Москва и МО",
+        "variant": "Москва",
+        "matched": false
+      },
+      {
+        "kind": "region",
+        "canonical": "Москва и МО",
+        "variant": "Московская область",
+        "matched": false
+      },
+      {
+        "kind": "region",
+        "canonical": "Санкт-Петербург",
+        "variant": "Санкт Петербург",
+        "matched": false
+      },
+      {
+        "kind": "region",
+        "canonical": "Санкт-Петербург",
+        "variant": "СПб",
+        "matched": false
+      },
+      {
+        "kind": "region",
+        "canonical": "Екатеринбург",
+        "variant": "Екатеринбург",
+        "matched": true
+      },
+      {
+        "kind": "region",
+        "canonical": "Новосибирск",
+        "variant": "г. Новосибирск",
+        "matched": false
+      },
+      {
+        "kind": "model",
+        "canonical": "BMW 3 Series",
+        "variant": "3-series",
+        "matched": false
+      },
+      {
+        "kind": "model",
+        "canonical": "BMW 3 Series",
+        "variant": "3 серия",
+        "matched": false
+      },
+      {
+        "kind": "model",
+        "canonical": "Toyota RAV4",
+        "variant": "RAV 4",
+        "matched": false
+      },
+      {
+        "kind": "model",
+        "canonical": "Toyota RAV4",
+        "variant": "Rav-4",
+        "matched": false
+      },
+      {
+        "kind": "model",
+        "canonical": "Skoda Octavia",
+        "variant": "Октавия",
+        "matched": false
+      }
+    ],
+    "alias_matched": 1,
+    "alias_total": 11,
+    "rows": [
+      {
+        "stage": "listing_parsing",
+        "id": "l01",
+        "tag": "clean",
+        "changes": {},
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": true,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l02",
+        "tag": "case_spaces",
+        "changes": {
+          "brand": "' KIA '",
+          "model": "'RIO'",
+          "region": "'ЕКАТЕРИНБУРГ'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": true,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l03",
+        "tag": "numeric_strings",
+        "changes": {
+          "year": "'2018'",
+          "mileage": "'85000'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": true,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l04",
+        "tag": "price_format",
+        "changes": {
+          "price": "'850 000 ₽'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": true,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l05",
+        "tag": "mileage_format",
+        "changes": {
+          "mileage": "'85 000'"
+        },
+        "should_pass": true,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l06",
+        "tag": "mileage_format",
+        "changes": {
+          "mileage": "'85000 км'"
+        },
+        "should_pass": true,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l07",
+        "tag": "mileage_format",
+        "changes": {
+          "mileage": "'85,000'"
+        },
+        "should_pass": true,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l08",
+        "tag": "year_format",
+        "changes": {
+          "year": "'2018 г.'"
+        },
+        "should_pass": true,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "false_reject"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l09",
+        "tag": "region_synonym",
+        "changes": {
+          "region": "'г. Екатеринбург'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": false,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l10",
+        "tag": "region_synonym",
+        "changes": {
+          "region": "'Ekaterinburg'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": false,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l11",
+        "tag": "model_variant",
+        "changes": {
+          "model": "'Rio X-Line'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": false,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l12",
+        "tag": "model_variant",
+        "changes": {
+          "model": "'Рио'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": false,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l13",
+        "tag": "brand_variant",
+        "changes": {
+          "brand": "'Киа'"
+        },
+        "should_pass": true,
+        "normalized": true,
+        "matches_vehicle": false,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l14",
+        "tag": "invalid",
+        "changes": {
+          "price": "'договорная'"
+        },
+        "should_pass": false,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l15",
+        "tag": "invalid",
+        "changes": {
+          "year": "2027"
+        },
+        "should_pass": false,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l16",
+        "tag": "invalid",
+        "changes": {
+          "mileage": "-5"
+        },
+        "should_pass": false,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l17",
+        "tag": "invalid",
+        "changes": {
+          "source_id": "None"
+        },
+        "should_pass": false,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l18",
+        "tag": "invalid",
+        "changes": {
+          "price": "0"
+        },
+        "should_pass": false,
+        "normalized": false,
+        "matches_vehicle": null,
+        "verdict": "ok"
+      },
+      {
+        "stage": "listing_parsing",
+        "id": "l19",
+        "tag": "implausible_price",
+        "changes": {
+          "price": "85000"
+        },
+        "should_pass": false,
+        "normalized": true,
+        "matches_vehicle": true,
+        "verdict": "false_accept"
+      }
+    ]
+  },
+  "market_reference": [
+    {
+      "stage": "market_reference",
+      "car": "Lada Granta",
+      "n": 3,
+      "expected_median": 850000,
+      "expected_min": 810000,
+      "expected_max": 890000,
+      "actual_median": 850000,
+      "actual_min": 810000,
+      "actual_max": 890000,
+      "status": "indicative",
+      "engine_formula_value": 578680,
+      "engine_vs_listings_pct": -31.9
+    },
+    {
+      "stage": "market_reference",
+      "car": "Toyota Camry",
+      "n": 3,
+      "expected_median": 2300000,
+      "expected_min": 2200000,
+      "expected_max": 2400000,
+      "actual_median": 2300000,
+      "actual_min": 2200000,
+      "actual_max": 2400000,
+      "status": "indicative",
+      "engine_formula_value": 1427474,
+      "engine_vs_listings_pct": -37.9
+    },
+    {
+      "stage": "market_reference",
+      "car": "Hyundai Solaris",
+      "n": 3,
+      "expected_median": 1300000,
+      "expected_min": 1250000,
+      "expected_max": 1350000,
+      "actual_median": 1300000,
+      "actual_min": 1250000,
+      "actual_max": 1350000,
+      "status": "indicative",
+      "engine_formula_value": 831340,
+      "engine_vs_listings_pct": -36.1
+    }
+  ],
+  "market_monte_carlo": [
+    {
+      "n": 3,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 2.93,
+      "p90_abs_err_pct": 7.65,
+      "share_over_10pct": 4.8,
+      "naive_mean_median_err_pct": 3.44,
+      "naive_mean_p90_err_pct": 45.42
+    },
+    {
+      "n": 4,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 2.4,
+      "p90_abs_err_pct": 6.81,
+      "share_over_10pct": 4.0,
+      "naive_mean_median_err_pct": 3.34,
+      "naive_mean_p90_err_pct": 37.02
+    },
+    {
+      "n": 5,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 2.31,
+      "p90_abs_err_pct": 6.03,
+      "share_over_10pct": 1.4,
+      "naive_mean_median_err_pct": 3.87,
+      "naive_mean_p90_err_pct": 29.97
+    },
+    {
+      "n": 6,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 2.05,
+      "p90_abs_err_pct": 5.26,
+      "share_over_10pct": 0.5,
+      "naive_mean_median_err_pct": 4.32,
+      "naive_mean_p90_err_pct": 25.93
+    },
+    {
+      "n": 7,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 1.96,
+      "p90_abs_err_pct": 4.74,
+      "share_over_10pct": 0.1,
+      "naive_mean_median_err_pct": 5.45,
+      "naive_mean_p90_err_pct": 22.99
+    },
+    {
+      "n": 8,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 1.85,
+      "p90_abs_err_pct": 4.54,
+      "share_over_10pct": 0.3,
+      "naive_mean_median_err_pct": 6.5,
+      "naive_mean_p90_err_pct": 21.41
+    },
+    {
+      "n": 10,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 1.68,
+      "p90_abs_err_pct": 4.08,
+      "share_over_10pct": 0.1,
+      "naive_mean_median_err_pct": 6.69,
+      "naive_mean_p90_err_pct": 18.24
+    },
+    {
+      "n": 15,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 1.39,
+      "p90_abs_err_pct": 3.29,
+      "share_over_10pct": 0.0,
+      "naive_mean_median_err_pct": 6.05,
+      "naive_mean_p90_err_pct": 17.91
+    },
+    {
+      "n": 30,
+      "trials": 2000,
+      "insufficient": 0,
+      "median_abs_err_pct": 0.94,
+      "p90_abs_err_pct": 2.44,
+      "share_over_10pct": 0.0,
+      "naive_mean_median_err_pct": 4.81,
+      "naive_mean_p90_err_pct": 13.3
+    }
+  ],
+  "market_coverage": {
+    "shipped_demo": {
+      "listings": 3,
+      "combinations": 102,
+      "with_estimate": 1,
+      "share": 0.00980392156862745
+    },
+    "test_fixture": {
+      "listings": 9,
+      "combinations": 102,
+      "with_estimate": 1,
+      "share": 0.00980392156862745
+    },
+    "demo_vs_engine": {
+      "listings_after": 850000,
+      "engine_after": 689761,
+      "listings_as_is": 608473,
+      "engine_as_is": 455218
+    }
+  }
+}
