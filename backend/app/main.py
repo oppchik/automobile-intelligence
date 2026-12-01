@@ -1,9 +1,12 @@
+import os
+
 from fastapi import FastAPI, Depends, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from .accounts import router as accounts_router, get_optional_user
 from .financial_api import router as financial_router
 from .market_api import router as market_router
+from .timing import TimingMiddleware
 
 from . import schemas, models
 from .database import Base, engine, ensure_columns, get_db
@@ -27,6 +30,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(TimingMiddleware, log_path=os.getenv("AUINT_REQUEST_LOG"))
 
 
 def _to_response(r: CalculationResult) -> schemas.CalculateResponse:
