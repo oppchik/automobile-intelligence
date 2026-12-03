@@ -95,6 +95,18 @@ def load_real_model():
     from avtointellekt.ml.scripts.extract_features import load_model
     from avtointellekt.ml.scripts.predict import load_head, predict
     weights = _prefetch_weights(root)
+    if (root / "ml" / "models" / "severity_v2.pt").exists():
+        try:
+            from avtointellekt.ml.scripts.predict_v2 import load_v2, predict as predict_v2
+            net, meta = load_v2()
+            tau = float(meta["tau"])
+            if not (math.isfinite(tau) and 0 < tau <= 1):
+                raise ValueError("некорректный порог tau")
+            run = lambda images: predict_v2(images, net, meta)
+            run.version = str(meta["version"])
+            return run, tau
+        except Exception as exc:
+            logger.warning("severity v2 is unavailable, falling back to v1: %s: %s", type(exc).__name__, exc)
     try:
         model = load_model()
     except RuntimeError:
@@ -104,7 +116,9 @@ def load_real_model():
     tau = float(head["tau"])
     if not (math.isfinite(tau) and 0 < tau <= 1):
         raise ValueError("некорректный порог tau")
-    return (lambda images: predict(images, model, head)), tau
+    run = lambda images: predict(images, model, head)
+    run.version = "v1"
+    return run, tau
 
 
 class SeverityService:
@@ -119,6 +133,7 @@ class SeverityService:
         self._pending = 0
         self._model = None
         self._failed_at = None
+        self.model_version = None
 
     def _get_model(self):
         if self._model is not None:
@@ -133,7 +148,8 @@ class SeverityService:
             self._failed_at = self._clock()
             raise ModelUnavailable(str(exc)) from exc
         self._failed_at = None
-        logger.info("severity model loaded in %.1f s", time.perf_counter() - began)
+        self.model_version = getattr(self._model[0], "version", None)
+        logger.info("severity model %s loaded in %.1f s", self.model_version, time.perf_counter() - began)
         return self._model
 
     def _warm(self):
@@ -222,7 +238,7 @@ class SeverityService:
         return self._respond(
             "low_confidence" if needs_review else "ok", items, started,
             severity=best, confidence=confidence, tau=tau, needs_manual_review=needs_review,
-            probabilities={c: round(mean[c], 4) for c in CLASSES},
+            model_version=self.model_version, probabilities={c: round(mean[c], 4) for c in CLASSES},
         )
 
 

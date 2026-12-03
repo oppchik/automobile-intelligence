@@ -182,6 +182,7 @@ class SeverityResponse(BaseModel):
     probabilities: dict[str, float] | None = None
     needs_manual_review: bool
     tau: float | None = None
+    model_version: str | None = None
     photos: list[SeverityPhoto]
     elapsed_ms: int
 

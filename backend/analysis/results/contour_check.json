@@ -1,0 +1,68 @@
+{
+  "v2": {
+    "label": "v2 deployed",
+    "health_before": {
+      "status": "ok",
+      "severity_model": null
+    },
+    "health_after": {
+      "status": "ok",
+      "severity_model": "v2"
+    },
+    "first_request_ms": 1476.1697510000004,
+    "versions": [
+      "v2"
+    ],
+    "n": 167,
+    "accuracy": 0.688622754491018,
+    "auto_share": 0.7125748502994012,
+    "auto_accuracy": 0.773109243697479,
+    "agreement_with_offline_v2": 1.0,
+    "latency_ms": {
+      "n": 167,
+      "mean": 62.53120481437163,
+      "p50": 61.37453899999912,
+      "p95": 72.67969700001231,
+      "p99": 81.69196300001147,
+      "max": 130.83621999999195
+    },
+    "tau": 0.59,
+    "statuses": {
+      "ok": 119,
+      "low_confidence": 48
+    }
+  },
+  "rollback_v1": {
+    "label": "v2 file absent: rollback to v1",
+    "health_before": {
+      "status": "ok",
+      "severity_model": null
+    },
+    "health_after": {
+      "status": "ok",
+      "severity_model": "v1"
+    },
+    "first_request_ms": 1191.4936390000007,
+    "versions": [
+      "v1"
+    ],
+    "n": 167,
+    "accuracy": 0.6826347305389222,
+    "auto_share": 0.6407185628742516,
+    "auto_accuracy": 0.794392523364486,
+    "agreement_with_offline_v2": null,
+    "latency_ms": {
+      "n": 167,
+      "mean": 79.03030733532864,
+      "p50": 77.13940899999727,
+      "p95": 95.11896300000444,
+      "p99": 107.85517300001857,
+      "max": 118.97094000001118
+    },
+    "tau": 0.55,
+    "statuses": {
+      "ok": 107,
+      "low_confidence": 60
+    }
+  }
+}

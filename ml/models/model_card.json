@@ -34,6 +34,29 @@
   "limitations": [
     "only severity is predicted; damaged parts are NOT predicted (the dataset has no part labels)",
     "severity labels are subjective and the source dataset has no stated annotation protocol or license",
-    "validation/test sets are small (139 / 167 images): see confidence intervals in metrics.json"
-  ]
+    "validation/test sets are small (139 / 167 images): see confidence intervals in metrics.json",
+    "v2 improvement on the clean test set is not statistically significant (see ml/reports/v2_evaluation.json); the gain is in robustness to lighting, glare and orientation"
+  ],
+  "current_version": "v2",
+  "v1": {
+    "head_file": "severity_head.npz",
+    "tau": 0.55,
+    "note": "previous model, used automatically if severity_v2.pt is missing or fails to load"
+  },
+  "v2": {
+    "file": "severity_v2.pt",
+    "training": "fine-tuning of the last 3 MBConv blocks, conv head and a new linear classifier of EfficientNet-B0 (2.31M trainable parameters) with hard-case augmentation (low light, overexposure, glare, shadows, rotations, off-center crops, perspective, JPEG, blur)",
+    "preprocess": "EXIF orientation applied, whole image resized to 224x224 (no center crop), ImageNet mean/std; TTA = original + horizontal flip",
+    "selection": "epoch, temperature and thresholds were chosen on val only; test was evaluated once",
+    "epoch": 5,
+    "temperature": 1.1,
+    "tau": 0.59,
+    "margin": 0.0,
+    "rule": "наибольшее покрытие при точности среди принятых >= 0.80 на val и >= 0.75 на искажённом val, покрытие >= 0.40",
+    "metrics_file": "ml/reports/v2_evaluation.json",
+    "test": {
+      "accuracy": 0.689,
+      "macro_f1": 0.689
+    }
+  }
 }
