@@ -322,5 +322,44 @@ class RealModelTests(unittest.TestCase):
         self.assertEqual(r["needs_manual_review"], r["status"] == "low_confidence")
 
 
+class ModelVersionTests(unittest.TestCase):
+    def versioned(self, version):
+        def loader():
+            def predict(images):
+                return [{"probabilities": {"minor": 0.1, "moderate": 0.2, "severe": 0.7}} for _ in images]
+            if version:
+                predict.version = version
+            return predict, 0.55
+        return loader
+
+    def test_version_is_reported_in_response(self):
+        r = SeverityService(self.versioned("v2")).classify(photos())
+        self.assertEqual(r["model_version"], "v2")
+
+    def test_version_is_none_for_unversioned_model(self):
+        r = SeverityService(self.versioned(None)).classify(photos())
+        self.assertIsNone(r["model_version"])
+
+    def test_health_reports_model_version_key(self):
+        self.assertIn("severity_model", TestClient(app_main.app).get("/api/health").json())
+
+
+@unittest.skipUnless(importlib.util.find_spec("torch") and importlib.util.find_spec("efficientnet_pytorch") and WEIGHTS.exists()
+                     and (WEIGHTS.parents[2] / "models" / "severity_v2.pt").exists(),
+                     "нужны torch, веса ml/data/cache и ml/models/severity_v2.pt")
+class RealV2ModelTests(unittest.TestCase):
+    def test_v2_is_preferred_and_valid(self):
+        service = SeverityService()
+        r = service.classify([("synthetic.jpg", image_bytes(size=(320, 240)))])
+        self.assertEqual(r["model_version"], "v2")
+        self.assertIn(r["status"], ("ok", "low_confidence"))
+        self.assertAlmostEqual(sum(r["probabilities"].values()), 1.0, places=2)
+
+    def test_v2_falls_back_to_v1_when_weights_are_broken(self):
+        with mock.patch("avtointellekt.ml.scripts.predict_v2.load_v2", side_effect=RuntimeError("broken")):
+            r = SeverityService().classify([("synthetic.jpg", image_bytes(size=(320, 240)))])
+        self.assertEqual(r["model_version"], "v1")
+
+
 if __name__ == "__main__":
     unittest.main()

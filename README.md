@@ -167,6 +167,17 @@ email и восстановления пароля нет; в проде нуж�
 
 Каждый запрос сервера можно записать в журнал: переменная окружения `AUINT_REQUEST_LOG` задаёт файл JSON Lines (метод, маршрут, статус, время до первого байта и полное время), заголовок `Server-Timing` добавляется всегда. Запускать из каталога `backend`.
 
+## Тестовый контур с моделью CV
+
+В образе по умолчанию PyTorch не ставится (`WITH_ML=0`), и распознавание фото недоступно. Для тестового контура:
+
+```bash
+docker compose --env-file .env.test up --build
+curl http://localhost:8000/api/health
+```
+
+`.env.test` включает `WITH_ML=1`. Ответ `/api/health` после первого запроса к распознаванию содержит `"severity_model": "v2"`; если `ml/models/severity_v2.pt` отсутствует, сервис работает на `v1`. Веса EfficientNet-B0 скачиваются при первом запуске в том `ml_cache` (нужен доступ к github.com). Проверка живого сервера: `python -m analysis.contour_check` из каталога `backend` (результат в `backend/analysis/results/contour_check.json`).
+
 ## Стек
 
 - React 18 + Vite 5 (фронтенд), Cirrus-компоненты (кнопка, табы, поиск,

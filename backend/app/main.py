@@ -263,4 +263,4 @@ def vision_severity(photos: list[UploadFile] = File(default_factory=list)):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "severity_model": severity_service.model_version}
