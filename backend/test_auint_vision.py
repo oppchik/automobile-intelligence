@@ -119,6 +119,7 @@ class FailureProtectionTests(unittest.TestCase):
         service._timeout = 5
         self.assertEqual(service.classify(photos())["status"], "ok")
 
+    @mock.patch("app.severity.MAX_PENDING", 2)
     def test_busy_when_queue_is_full(self):
         gate, entered = threading.Event(), threading.Event()
 

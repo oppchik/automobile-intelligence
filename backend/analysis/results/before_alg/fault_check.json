@@ -1,0 +1,37 @@
+{
+  "normal": {
+    "http": 200,
+    "status": "indicative",
+    "count": 3,
+    "dataset_status": null
+  },
+  "corrupted_dataset": {
+    "http": 500,
+    "status": null,
+    "count": null,
+    "dataset_status": null
+  },
+  "missing_dataset": {
+    "http": 500,
+    "status": null,
+    "count": null,
+    "dataset_status": null
+  },
+  "dirty_dataset": {
+    "http": 200,
+    "status": "insufficient_data",
+    "count": 0,
+    "dataset_status": null
+  },
+  "history_table_missing": {
+    "http": 500,
+    "detail": "Internal Server Error"
+  },
+  "no_damage_description": {
+    "http": 200,
+    "categories": [
+      "body"
+    ],
+    "warnings": null
+  }
+}

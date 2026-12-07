@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import ConfigDict, BaseModel, Field
 
 
 class CalculateRequest(BaseModel):
@@ -45,6 +45,7 @@ class CalculateResponse(BaseModel):
     as_is_value: float
     variants: list[VariantOut]
     scale: float
+    warnings: list[str] = []
 
 
 class ScenarioRequest(BaseModel):
@@ -175,6 +176,8 @@ class SeverityPhoto(BaseModel):
 
 
 class SeverityResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     status: str
     message: str
     severity: str | None = None

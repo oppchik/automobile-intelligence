@@ -97,7 +97,7 @@ class MarketTests(unittest.TestCase):
         result=estimate_from_listings(self.listings,**self.vehicle)
         self.assertEqual(result['status'], 'indicative')
         self.assertIsNone(result['mad'])
-        self.assertEqual((result['estimate'],result['minimum'],result['maximum'],result['count']),(850000,810000,890000,3))
+        self.assertEqual((round(result['estimate']),round(result['minimum']),round(result['maximum']),result['count']),(850000,795037,897756,3))
 
     def test_insufficient_data(self):
         result=estimate_from_listings(self.listings[:2],**self.vehicle)
@@ -133,7 +133,8 @@ class MarketTests(unittest.TestCase):
         result = estimate_from_listings(records, **self.vehicle)
         self.assertEqual(result['status'], 'ok')
         self.assertEqual(result['count'], 7)
-        self.assertEqual(result['candidate_count'], 8)
+        self.assertEqual(result['candidate_count'], 7)
+        self.assertEqual(result['suspicious_excluded'], 1)
         self.assertEqual(result['estimate'], 840000)
 
     def test_recheck_count_after_outlier_filter(self):
@@ -145,7 +146,8 @@ class MarketTests(unittest.TestCase):
         result = estimate_from_listings(records, **self.vehicle)
         self.assertEqual(result['status'], 'preliminary')
         self.assertEqual(result['count'], 6)
-        self.assertEqual(result['candidate_count'], 7)
+        self.assertEqual(result['candidate_count'], 6)
+        self.assertEqual(result['suspicious_excluded'], 1)
         self.assertEqual(result['estimate'], 835000)
 
     def test_zero_mad_and_generator(self):

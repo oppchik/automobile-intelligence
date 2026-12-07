@@ -2,6 +2,8 @@ import os
 
 from fastapi import FastAPI, Depends, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from .accounts import router as accounts_router, get_optional_user
 from .financial_api import router as financial_router
@@ -33,6 +35,11 @@ app.add_middleware(
 app.add_middleware(TimingMiddleware, log_path=os.getenv("AUINT_REQUEST_LOG"))
 
 
+@app.exception_handler(SQLAlchemyError)
+def database_unavailable(request, exc):
+    return JSONResponse(status_code=503, content={"detail": "База данных временно недоступна"})
+
+
 def _to_response(r: CalculationResult) -> schemas.CalculateResponse:
     return schemas.CalculateResponse(
         brand=r.brand, model=r.model, year=r.year, mileage=r.mileage,
@@ -41,7 +48,7 @@ def _to_response(r: CalculationResult) -> schemas.CalculateResponse:
         required_parts=r.required_parts,
         consumables=[(n, p) for n, p in r.consumables],
         severity=r.severity, good_value=r.good_value, after_value=r.after_value,
-        as_is_value=r.as_is_value, scale=r.scale,
+        as_is_value=r.as_is_value, scale=r.scale, warnings=r.warnings,
         variants=[
             schemas.VariantOut(
                 key=v.key, name=v.name, cost=v.cost, parts_cost=v.parts_cost,
