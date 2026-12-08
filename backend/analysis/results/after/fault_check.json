@@ -1,0 +1,37 @@
+{
+  "normal": {
+    "http": 200,
+    "status": "indicative",
+    "count": 3,
+    "dataset_status": "ready"
+  },
+  "corrupted_dataset": {
+    "http": 200,
+    "status": "insufficient_data",
+    "count": 0,
+    "dataset_status": "unavailable"
+  },
+  "missing_dataset": {
+    "http": 200,
+    "status": "insufficient_data",
+    "count": 0,
+    "dataset_status": "unavailable"
+  },
+  "dirty_dataset": {
+    "http": 200,
+    "status": "indicative",
+    "count": 4,
+    "dataset_status": "ready"
+  },
+  "history_table_missing": {
+    "http": 503,
+    "detail": "База данных временно недоступна"
+  },
+  "no_damage_description": {
+    "http": 200,
+    "categories": [],
+    "warnings": [
+      "no_damage_stated"
+    ]
+  }
+}

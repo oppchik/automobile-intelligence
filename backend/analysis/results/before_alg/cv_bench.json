@@ -1,0 +1,20 @@
+{
+  "1": {
+    "median_ms": 368.7152090001291,
+    "status": "ok",
+    "severity": "minor",
+    "confidence": 0.8968
+  },
+  "3": {
+    "median_ms": 1064.6745589999682,
+    "status": "ok",
+    "severity": "minor",
+    "confidence": 0.6699
+  },
+  "6": {
+    "median_ms": 2041.0715129999062,
+    "status": "ok",
+    "severity": "minor",
+    "confidence": 0.6991
+  }
+}

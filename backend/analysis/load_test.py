@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT.parent
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent / "results" / os.getenv("AUINT_OUT", "")
 PORT = 8765
 TICKS = os.sysconf("SC_CLK_TCK")
 REGION = "Екатеринбург"
@@ -327,8 +327,13 @@ def micro():
         loaded = load_listings(path)
         est_ms = timeit(lambda: estimate_market(loaded, brand="Kia", model="Rio", year=2018, mileage=85000, region=REGION,
                                                 repair_cost=100000, severity=0.3), reps)
+        from app.market_service import ListingStore, estimate_market as estimate_with_store
+        fixed = ListingStore(path, recheck_seconds=3600)
+        fixed.refresh()
+        store_ms = timeit(lambda: estimate_with_store(fixed, brand="Kia", model="Rio", year=2018, mileage=85000, region=REGION,
+                                                      repair_cost=100000, severity=0.3), 200)
         scaling.append(dict(listings=n, file_kb=path.stat().st_size / 1024, load_json_ms=load_ms, estimate_ms=est_ms,
-                            request_ms=load_ms + est_ms))
+                            request_ms=load_ms + est_ms, store_ms=store_ms))
     out["market_scaling"] = scaling
     return out
 
@@ -424,7 +429,7 @@ async def main_async(workdir, quick):
 
 def main():
     quick = "--quick" in sys.argv
-    RESULTS.mkdir(exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as workdir:
         result = asyncio.run(main_async(workdir, quick))
         import gzip

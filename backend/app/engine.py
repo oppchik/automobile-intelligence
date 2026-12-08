@@ -9,15 +9,21 @@ from __future__ import annotations
 
 import hashlib
 import math
+from functools import lru_cache
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 
+from .recognition import analyze_text
 from .data import (
     BRANDS, REGIONS, CONDITIONS, DAMAGE_CATEGORIES, PARTS_CATALOG,
     SELLERS, SELLER_PROFILES, REGION_CENTERS, DIAGNOSTIC_FEE, CONTINGENCY_RATE,
 )
 
-CURRENT_YEAR = 2026
+CURRENT_YEAR = max(2026, date.today().year)
+AS_IS_REPAIR_MULTIPLIER = 1.18
+AS_IS_RISK_RATE = 0.18
+AS_IS_FLOOR_SHARE = 0.35
+AFTER_REPAIR_SHARE = 0.97
 MAX_SEVERITY = 0.75
 PHOTO_SEVERITY_BONUS = {"minor": 0.0, "moderate": 0.06, "severe": 0.12}
 
@@ -26,20 +32,26 @@ def _hash(s: str) -> int:
     return int(hashlib.sha1(s.encode("utf-8")).hexdigest(), 16)
 
 
-def detect_categories(description: str, checked: list[str] | None) -> list[str]:
-    """Автоопределение категорий по тексту + то, что явно отметил пользователь."""
-    text = (description or "").lower()
+def analyze_description(description: str, checked: list[str] | None) -> tuple[list[str], list[str]]:
+    """Категории по тексту и отметкам пользователя плюс предупреждения о распознавании."""
     found: set[str] = set(checked or [])
     for key, cat in DAMAGE_CATEGORIES.items():
-        if cat.get("hidden") and key in found:
-            # скрытые категории нельзя отметить вручную — только по тексту
+        if cat.get("hidden"):
             found.discard(key)
-        for kw in cat.get("keywords", []):
-            if kw in text:
-                found.add(key)
+    hits, negated = analyze_text(description)
+    found |= hits
+    warnings: list[str] = []
     if not found:
-        found.add("body")
-    return sorted(found)
+        if (description or "").strip():
+            warnings.append("no_damage_stated" if negated else "unrecognized_description")
+        else:
+            found.add("body")
+    return sorted(found), warnings
+
+
+def detect_categories(description: str, checked: list[str] | None) -> list[str]:
+    """Автоопределение категорий по тексту + то, что явно отметил пользователь."""
+    return analyze_description(description, checked)[0]
 
 
 @dataclass
@@ -74,15 +86,26 @@ class CalculationResult:
     as_is_value: float
     variants: list[Variant]
     scale: float
+    warnings: list[str] = field(default_factory=list)
 
 
-def estimate_market_value(base_price: float, year: int, mileage: int, region: str, condition: str) -> float:
+def depreciation_factor(year: int, mileage: int) -> float:
     age = max(0, CURRENT_YEAR - year)
     age_factor = max(0.25, 0.9 ** age)
     mileage_factor = 1 - min(0.3, max(-0.1, (mileage - age * 15000) / 400000))
+    return age_factor * mileage_factor
+
+
+def estimate_market_value(base_price: float, year: int, mileage: int, region: str, condition: str) -> float:
     region_market = REGIONS[region][1]
     condition_factor = CONDITIONS[condition]
-    return base_price * age_factor * mileage_factor * region_market * condition_factor
+    return base_price * depreciation_factor(year, mileage) * region_market * condition_factor
+
+
+def as_is_price(after_value: float, repair_cost: float, severity: float, good_value: float | None = None) -> float:
+    good = good_value if good_value is not None else after_value / AFTER_REPAIR_SHARE
+    return max(good * AS_IS_FLOOR_SHARE,
+               after_value - repair_cost * AS_IS_REPAIR_MULTIPLIER - after_value * severity * AS_IS_RISK_RATE)
 
 
 def run_calculation(
@@ -94,7 +117,7 @@ def run_calculation(
     scale = min(2.2, max(0.6, base_price / 1_500_000))
     region_labor, _ = REGIONS[region]
 
-    categories = detect_categories(description, damage_categories)
+    categories, warnings = analyze_description(description, damage_categories)
 
     required_parts: set[str] = set()
     consumables: list[tuple[str, float]] = []
@@ -106,7 +129,7 @@ def run_calculation(
         severity += cat["severity"]
         required_parts.update(cat.get("parts", []))
         consumables.extend(cat.get("consumables", []))
-    photo_bonus = PHOTO_SEVERITY_BONUS.get(photo_severity, min(0.12, photo_count * 0.035))
+    photo_bonus = PHOTO_SEVERITY_BONUS.get(photo_severity, 0.0)
     severity = min(MAX_SEVERITY, severity + photo_bonus)
 
     consumables_total = sum(price for _, price in consumables) * scale
@@ -134,18 +157,14 @@ def run_calculation(
     ]
 
     good_value = estimate_market_value(base_price, year, mileage, region, condition)
-    after_value = good_value * 0.97
-    independent_cost = variants[1].cost
-    as_is_value = max(
-        good_value * 0.35,
-        after_value - independent_cost * 1.18 - after_value * severity * 0.18,
-    )
+    after_value = good_value * AFTER_REPAIR_SHARE
+    as_is_value = as_is_price(after_value, variants[1].cost, severity, good_value)
 
     return CalculationResult(
         brand=brand, model=model, year=year, mileage=mileage, region=region, condition=condition,
         categories=categories, required_parts=parts_list, consumables=consumables, severity=severity,
         good_value=good_value, after_value=after_value, as_is_value=as_is_value,
-        variants=variants, scale=scale,
+        variants=variants, scale=scale, warnings=warnings,
     )
 
 
@@ -202,7 +221,11 @@ def _destination(lat: float, lon: float, distance_km: float, bearing_deg: float)
 
 
 def build_sellers(region: str, today: date | None = None) -> list[dict]:
-    today = today or datetime.now(timezone.utc).date()
+    return [dict(p) for p in _sellers(region, today or datetime.now(timezone.utc).date())]
+
+
+@lru_cache(maxsize=128)
+def _sellers(region: str, today: date) -> list[dict]:
     center_lat, center_lon = REGION_CENTERS[region]
     points = []
     for seller, condition_key in SELLERS:
@@ -235,7 +258,8 @@ def build_sellers(region: str, today: date | None = None) -> list[dict]:
 
 
 def build_part_offers(scale: float, region: str, today: date | None = None) -> list[dict]:
-    sellers = {p["seller"]: p for p in build_sellers(region, today)}
+    today = today or datetime.now(timezone.utc).date()
+    sellers = {p["seller"]: p for p in _sellers(region, today)}
     offers = []
     for name, entry in PARTS_CATALOG.items():
         for seller, condition_key in SELLERS:

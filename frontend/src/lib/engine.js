@@ -4,6 +4,8 @@
  * (см. lib/api.js). Формулы обязаны совпадать с бэкендом 1:1.
  */
 
+import { analyzeText } from "./recognition.js";
+
 export const BRANDS = {
   Hyundai: { Solaris: 1500000, Creta: 2200000 },
   Kia: { Rio: 1550000, Sportage: 3000000 },
@@ -29,13 +31,13 @@ export const CONDITIONS = { excellent: 1.08, good: 1.00, average: 0.88, tired: 0
 export const CONDITION_LABELS = { excellent: "Отличное", good: "Хорошее", average: "Среднее", tired: "Требовало вложений" };
 
 export const DAMAGE_CATEGORIES = {
-  body: { label: "Кузов и оптика спереди", laborBase: 36000, severity: 0.18, parts: ["Бампер передний", "Крыло переднее левое", "Капот", "Кронштейн бампера"], keywords: ["бампер", "крыл", "двер", "капот", "кузов", "вмятин"] },
-  optics: { label: "Фары и оптика", laborBase: 9000, severity: 0.10, parts: ["Фара левая", "Решётка радиатора"], keywords: ["фара", "фонар", "оптик", "решётк", "решетк"] },
-  electronics: { label: "Датчики и электроника", laborBase: 14500, severity: 0.08, parts: ["Датчик парковки"], consumables: [["Жгут проводки (ремонт/замена)", 12200]], keywords: ["датчик", "ошибк", "парков", "электр", "проводк"] },
-  suspension: { label: "Подвеска и геометрия", laborBase: 27000, severity: 0.16, parts: ["Рычаг подвески", "Стойка стабилизатора", "Радиатор охлаждения"], keywords: ["подвес", "колес", "рычаг", "стойк", "радиатор"] },
-  engine: { label: "Двигатель", laborBase: 78000, severity: 0.28, parts: [], consumables: [["Комплект прокладок", 9800]], keywords: ["двигател", "масло", "дым", "перегрев", "мотор"] },
-  paint: { label: "Окраска и ЛКП", laborBase: 31000, severity: 0.12, parts: [], consumables: [["ЛКМ и расходники", 16500]], keywords: ["царап", "окрас", "лак", "скол", "потёрт", "потерт"] },
-  frame: { label: "Силовой каркас / рама", laborBase: 95000, severity: 0.35, parts: ["Лонжерон передний (ремонт)"], keywords: ["лонжерон", "рам", "геометри", "утопил", "сгорел", "пожар", "airbag", "подушк"], hidden: true },
+  body: { label: "Кузов и оптика спереди", laborBase: 36000, severity: 0.18, parts: ["Бампер передний", "Крыло переднее левое", "Капот", "Кронштейн бампера"] },
+  optics: { label: "Фары и оптика", laborBase: 9000, severity: 0.10, parts: ["Фара левая", "Решётка радиатора"] },
+  electronics: { label: "Датчики и электроника", laborBase: 14500, severity: 0.08, parts: ["Датчик парковки"], consumables: [["Жгут проводки (ремонт/замена)", 12200]] },
+  suspension: { label: "Подвеска и геометрия", laborBase: 27000, severity: 0.16, parts: ["Рычаг подвески", "Стойка стабилизатора", "Радиатор охлаждения"] },
+  engine: { label: "Двигатель", laborBase: 78000, severity: 0.28, parts: [], consumables: [["Комплект прокладок", 9800]] },
+  paint: { label: "Окраска и ЛКП", laborBase: 31000, severity: 0.12, parts: [], consumables: [["ЛКМ и расходники", 16500]] },
+  frame: { label: "Силовой каркас / рама", laborBase: 95000, severity: 0.35, parts: ["Лонжерон передний (ремонт)"], hidden: true },
 };
 
 export const PARTS_CATALOG = {
@@ -78,7 +80,7 @@ export const SELLER_PROFILES = {
 
 const DIAGNOSTIC_FEE = 4500;
 const CONTINGENCY_RATE = 0.12;
-const CURRENT_YEAR = 2026;
+const CURRENT_YEAR = Math.max(2026, new Date().getFullYear());
 const MAX_SEVERITY = 0.75;
 
 function hashStr(s) {
@@ -99,24 +101,45 @@ export function fmtHours(n) {
   return n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ч";
 }
 
-export function detectCategories(description, checked) {
-  const text = (description || "").toLowerCase();
+export function analyzeDescription(description, checked) {
   const found = new Set(checked || []);
   for (const [key, cat] of Object.entries(DAMAGE_CATEGORIES)) {
     if (cat.hidden) found.delete(key);
-    if ((cat.keywords || []).some((kw) => text.includes(kw))) found.add(key);
   }
-  if (found.size === 0) found.add("body");
-  return [...found].sort();
+  const { hits, negated } = analyzeText(description);
+  hits.forEach((key) => found.add(key));
+  const warnings = [];
+  if (found.size === 0) {
+    if ((description || "").trim()) warnings.push(negated ? "no_damage_stated" : "unrecognized_description");
+    else found.add("body");
+  }
+  return { categories: [...found].sort(), warnings };
 }
 
-export function estimateMarketValue(basePrice, year, mileage, region, condition) {
+export function detectCategories(description, checked) {
+  return analyzeDescription(description, checked).categories;
+}
+
+export const AS_IS_REPAIR_MULTIPLIER = 1.18;
+export const AS_IS_RISK_RATE = 0.18;
+export const AS_IS_FLOOR_SHARE = 0.35;
+export const AFTER_REPAIR_SHARE = 0.97;
+
+export function depreciationFactor(year, mileage) {
   const age = Math.max(0, CURRENT_YEAR - year);
   const ageFactor = Math.max(0.25, Math.pow(0.9, age));
   const mileageFactor = 1 - Math.min(0.3, Math.max(-0.1, (mileage - age * 15000) / 400000));
+  return ageFactor * mileageFactor;
+}
+
+export function estimateMarketValue(basePrice, year, mileage, region, condition) {
   const regionMarket = REGIONS[region][1];
   const conditionFactor = CONDITIONS[condition];
-  return basePrice * ageFactor * mileageFactor * regionMarket * conditionFactor;
+  return basePrice * depreciationFactor(year, mileage) * regionMarket * conditionFactor;
+}
+
+export function asIsPrice(afterValue, repairCost, severity, goodValue = afterValue / AFTER_REPAIR_SHARE) {
+  return Math.max(goodValue * AS_IS_FLOOR_SHARE, afterValue - repairCost * AS_IS_REPAIR_MULTIPLIER - afterValue * severity * AS_IS_RISK_RATE);
 }
 
 const PHOTO_SEVERITY_BONUS = { minor: 0, moderate: 0.06, severe: 0.12 };
@@ -126,7 +149,7 @@ export function runCalculation({ brand, model, year, mileage, region, condition 
   const scale = Math.min(2.2, Math.max(0.6, basePrice / 1500000));
   const regionLabor = REGIONS[region][0];
 
-  const categories = detectCategories(description, damage_categories);
+  const { categories, warnings } = analyzeDescription(description, damage_categories);
 
   const requiredParts = new Set();
   const consumables = [];
@@ -139,7 +162,7 @@ export function runCalculation({ brand, model, year, mileage, region, condition 
     (cat.parts || []).forEach((p) => requiredParts.add(p));
     (cat.consumables || []).forEach((c) => consumables.push(c));
   }
-  const photoBonus = Object.hasOwn(PHOTO_SEVERITY_BONUS, photo_severity) ? PHOTO_SEVERITY_BONUS[photo_severity] : Math.min(0.12, photo_count * 0.035);
+  const photoBonus = Object.hasOwn(PHOTO_SEVERITY_BONUS, photo_severity) ? PHOTO_SEVERITY_BONUS[photo_severity] : 0;
   severity = Math.min(MAX_SEVERITY, severity + photoBonus);
 
   const consumablesTotal = consumables.reduce((a, [, price]) => a + price, 0) * scale;
@@ -167,12 +190,12 @@ export function runCalculation({ brand, model, year, mileage, region, condition 
   ];
 
   const goodValue = estimateMarketValue(basePrice, year, mileage, region, condition);
-  const afterValue = goodValue * 0.97;
-  const independentCost = variants[1].cost;
-  const asIsValue = Math.max(goodValue * 0.35, afterValue - independentCost * 1.18 - afterValue * severity * 0.18);
+  const afterValue = goodValue * AFTER_REPAIR_SHARE;
+  const asIsValue = asIsPrice(afterValue, variants[1].cost, severity, goodValue);
 
   return {
     brand, model, year, mileage, region, condition,
+    warnings,
     categories, category_labels: categories.map((k) => DAMAGE_CATEGORIES[k].label),
     required_parts: partsList, consumables, severity,
     good_value: goodValue, after_value: afterValue, as_is_value: asIsValue,

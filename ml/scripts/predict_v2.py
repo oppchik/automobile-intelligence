@@ -40,6 +40,8 @@ def predict(paths, model=None, head=None):
     ims = []
     for p in paths:
         with Image.open(p) as im:
+            if im.format == "JPEG":
+                im.draft("RGB", (448, 448))
             ims.append(ImageOps.exif_transpose(im).convert("RGB").copy())
     proba = probabilities(net, ims, meta["mode"], meta["temperature"])
     tau, margin = float(meta["tau"]), float(meta.get("margin", 0.0))

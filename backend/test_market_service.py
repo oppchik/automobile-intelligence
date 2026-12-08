@@ -13,8 +13,8 @@ class MarketTests(unittest.TestCase):
         result = estimate_market(self.records, **self.vehicle)
         self.assertEqual(result['status'], 'indicative')
         self.assertEqual(result['count'], 3)
-        self.assertEqual(result['after_repair'], dict(estimate=850000, minimum=800000, maximum=900000))
-        self.assertEqual(result['as_is'], dict(estimate=718000, minimum=668000, maximum=768000))
+        self.assertEqual(result['after_repair'], dict(estimate=850000, minimum=849036, maximum=888889))
+        self.assertEqual(result['as_is'], dict(estimate=701400, minimum=700471, maximum=738889))
 
     def test_insufficient_data(self):
         result = estimate_market(self.records, **{**self.vehicle, 'brand': 'Toyota'})

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.data import BRANDS, CONDITIONS, DAMAGE_CATEGORIES, REGIONS
+from app.recognition import analyze_text
 from app.engine import compute_scenarios, detect_categories, estimate_market_value, run_calculation
 from app.market_algorithms import estimate_from_listings, normalize_listing, parse_price, select_comparables
 from app.market_service import estimate_market, load_listings
@@ -17,15 +18,17 @@ from app.repair_estimator import calculate_detailed_repair
 
 from analysis import reference as ref
 
-RESULTS = Path(__file__).resolve().parent / "results"
+import os
+
+RESULTS = Path(__file__).resolve().parent / "results" / os.getenv("AUINT_OUT", "")
 CATS = list(DAMAGE_CATEGORIES)
+HIDDEN_TEXT = {"frame": "лонжерон"}
 TEST_DATA = json.loads((ROOT / "test_data.json").read_text(encoding="utf-8"))
 CAR = dict(brand="Hyundai", model="Solaris", year=2018, mileage=85000, region="Москва и МО", condition="good")
 
 
 def keyword_hits(text):
-    low = text.lower()
-    return sorted(k for k, c in DAMAGE_CATEGORIES.items() if any(w in low for w in c.get("keywords", [])))
+    return sorted(analyze_text(text)[0])
 
 
 def estimate_for(categories, description=""):
@@ -37,7 +40,7 @@ def estimate_for(categories, description=""):
 
 def estimate_expected(expected):
     visible = [c for c in expected if not DAMAGE_CATEGORIES[c].get("hidden")]
-    hidden_text = " ".join(DAMAGE_CATEGORIES[c]["keywords"][0] for c in expected if DAMAGE_CATEGORIES[c].get("hidden"))
+    hidden_text = " ".join(HIDDEN_TEXT[c] for c in expected if DAMAGE_CATEGORIES[c].get("hidden"))
     return estimate_for(visible, hidden_text)
 
 
@@ -59,14 +62,15 @@ def spurious(rows, pick):
     return dict(n=len(chosen), nonzero=sum(c > 0 for c in costs), mean=statistics.mean(costs), max=max(costs))
 
 
-def text_recognition(log):
+def text_recognition(log, cases=None, stage="text_recognition"):
+    cases = cases if cases is not None else ref.TEXT_CASES
     rows, counts = [], Counter()
     per_cat = {c: Counter() for c in CATS}
     per_tag = defaultdict(lambda: Counter())
     errors = Counter()
     primary_counts = Counter()
     money = []
-    for cid, text, expected, tag in ref.TEXT_CASES:
+    for cid, text, expected, tag in cases:
         predicted = detect_categories(text, [])
         hits = keyword_hits(text)
         from_fallback = not hits
@@ -105,7 +109,7 @@ def text_recognition(log):
             row["expected_cost"] = 0
             row["cost_error"] = round(got["cost"])
         rows.append(row)
-        log.write(json.dumps(dict(stage="text_recognition", **row), ensure_ascii=False) + "\n")
+        log.write(json.dumps(dict(stage=stage, **row), ensure_ascii=False) + "\n")
     n = len(rows)
     cats = {}
     for c, v in per_cat.items():
@@ -163,7 +167,7 @@ def estimate_grid():
                 for condition in CONDITIONS:
                     for subset in subsets:
                         visible = [c for c in subset if not DAMAGE_CATEGORIES[c].get("hidden")]
-                        text = " ".join(DAMAGE_CATEGORIES[c]["keywords"][0] for c in subset if DAMAGE_CATEGORIES[c].get("hidden"))
+                        text = " ".join(HIDDEN_TEXT[c] for c in subset if DAMAGE_CATEGORIES[c].get("hidden"))
                         req = dict(brand=brand, model=model, year=2018, mileage=85000, region=region, condition=condition,
                                    description=text, damage_categories=visible, photo_count=0)
                         d = calculate_detailed_repair(**req)
@@ -220,9 +224,10 @@ def js_parity():
     return dict(cases=len(cases), mismatched=mismatched, category_mismatches=cat_mismatch, max_abs_diff=worst)
 
 
-def price_parsing(log):
+def price_parsing(log, cases=None, stage="price_parsing"):
+    cases = cases if cases is not None else ref.PRICE_CASES
     rows, counts, errors = [], Counter(), Counter()
-    for value, expected, tag in ref.PRICE_CASES:
+    for value, expected, tag in cases:
         try:
             got = parse_price(value)
         except Exception:
@@ -234,7 +239,7 @@ def price_parsing(log):
         counts[verdict] += 1
         if verdict != "ok":
             errors[f"{verdict}:{tag}"] += 1
-        row = dict(stage="price_parsing", input=repr(value), expected=expected, actual=got, tag=tag, verdict=verdict)
+        row = dict(stage=stage, input=repr(value), expected=expected, actual=got, tag=tag, verdict=verdict)
         rows.append(row)
         log.write(json.dumps(row, ensure_ascii=False) + "\n")
     valid = [r for r in rows if r["expected"] is not None]
@@ -246,7 +251,8 @@ def listing_parsing(log):
     rows = []
     for lid, changes, should_pass, tag in ref.LISTING_CASES:
         rec = {**ref.BASE_LISTING, "source_id": lid, **changes}
-        got = normalize_listing(rec) is not None
+        item = normalize_listing(rec)
+        got = item is not None and not item.get("suspicious", False)
         if should_pass and got:
             verdict = "ok"
         elif should_pass:
@@ -342,6 +348,52 @@ def market_monte_carlo(log):
     return table
 
 
+def market_spread_mc(log):
+    from app import market_algorithms as MA
+    rng = random.Random(77)
+    true_price = 1_000_000
+    scenarios = [(d, m) for d in (0.05, 0.10, 0.15) for m in (0.0015, 0.0025, 0.0035)]
+    estimators = {"legacy_median": None, "strength_0": 0.0, "strength_0.5": 0.5, "strength_1": 1.0}
+    out = []
+    saved = MA.ADJUSTMENT_STRENGTH
+    try:
+        for n in (3, 5, 7, 10):
+            errors = {name: [] for name in estimators}
+            for d, m in scenarios:
+                for trial in range(400):
+                    records, prices = [], []
+                    for i in range(n):
+                        dy = rng.randint(-2, 2)
+                        dm = rng.randint(-50, 50)
+                        price = true_price * (1 - d) ** (-dy) * (1 - m * dm) * (1 + rng.gauss(0, 0.06))
+                        if rng.random() < 0.10:
+                            price *= rng.choice((0.5, 1.8))
+                        price = round(price)
+                        prices.append(price)
+                        records.append(dict(ref.BASE_LISTING, source_id=str(i), year=2018 + dy, mileage=85000 + dm * 1000, price=price))
+                    center = statistics.median(prices)
+                    if n >= 7:
+                        mad = statistics.median(abs(p - center) for p in prices)
+                        kept = [p for p in prices if mad == 0 or 0.67448975 * abs(p - center) / mad <= 3.5]
+                        center = statistics.median(kept)
+                    errors["legacy_median"].append(abs(center / true_price - 1) * 100)
+                    for name, strength in estimators.items():
+                        if strength is None:
+                            continue
+                        MA.ADJUSTMENT_STRENGTH = strength
+                        got = estimate_from_listings(records, **ref.VEHICLE)
+                        errors[name].append(abs(got["estimate"] / true_price - 1) * 100 if got["estimate"] else float("nan"))
+            row = dict(n=n)
+            for name, vals in errors.items():
+                vals = sorted(v for v in vals if v == v)
+                row[name] = dict(median=round(statistics.median(vals), 2), mean=round(statistics.mean(vals), 2), p90=round(vals[int(len(vals) * .9)], 2))
+            out.append(row)
+            log.write(json.dumps(dict(stage="market_spread_mc", **row), ensure_ascii=False) + "\n")
+    finally:
+        MA.ADJUSTMENT_STRENGTH = saved
+    return out
+
+
 def market_coverage(log):
     pools = {"shipped_demo": load_listings(), "test_fixture": TEST_DATA["listings"]}
     out = {}
@@ -365,18 +417,68 @@ def market_coverage(log):
     return out
 
 
+def field_parsing(log):
+    out = {}
+    for field, cases in (("mileage", ref.MILEAGE_CASES), ("year", ref.YEAR_CASES)):
+        counts, errors, rows = Counter(), Counter(), []
+        for value, expected, tag in cases:
+            rec = {**ref.BASE_LISTING, "source_id": "f", field: value}
+            norm = normalize_listing(rec)
+            got = norm[field] if norm else None
+            if expected is None:
+                verdict = "ok" if got is None else "false_accept"
+            else:
+                verdict = "ok" if got == expected else ("false_reject" if got is None else "wrong_value")
+            counts[verdict] += 1
+            if verdict != "ok":
+                errors[f"{verdict}:{tag}"] += 1
+            row = dict(stage=f"{field}_parsing", input=repr(value), expected=expected, actual=got, tag=tag, verdict=verdict)
+            rows.append(row)
+            log.write(json.dumps(row, ensure_ascii=False) + "\n")
+        valid = [r for r in rows if r["expected"] is not None]
+        out[field] = dict(n=len(rows), verdicts=dict(counts), errors=dict(errors), valid_cases=len(valid),
+                          valid_accepted=sum(r["verdict"] == "ok" for r in valid), rows=rows)
+    return out
+
+
+def alias_holdout(log):
+    rows = []
+    for region, alt in ref.REGION_ALIASES_HOLDOUT:
+        rec = dict(ref.BASE_LISTING, source_id="a", region=alt)
+        found = len(select_comparables([rec], **dict(ref.VEHICLE, region=region))) == 1
+        rows.append(dict(kind="region", canonical=region, variant=alt, matched=found))
+    for brand, alt in ref.BRAND_ALIASES:
+        model = next(iter(BRANDS[brand]))
+        rec = dict(ref.BASE_LISTING, source_id="b", brand=alt, model=model)
+        found = len(select_comparables([rec], **dict(ref.VEHICLE, brand=brand, model=model))) == 1
+        rows.append(dict(kind="brand", canonical=brand, variant=alt, matched=found))
+    for brand, model, alt in ref.MODEL_ALIASES_HOLDOUT:
+        rec = dict(ref.BASE_LISTING, source_id="c", brand=brand, model=alt)
+        found = len(select_comparables([rec], **dict(ref.VEHICLE, brand=brand, model=model))) == 1
+        rows.append(dict(kind="model", canonical=f"{brand} {model}", variant=alt, matched=found))
+    for row in rows:
+        log.write(json.dumps(dict(stage="alias_holdout", **row), ensure_ascii=False) + "\n")
+    by_kind = {k: dict(n=sum(1 for r in rows if r["kind"] == k), matched=sum(1 for r in rows if r["kind"] == k and r["matched"])) for k in ("region", "brand", "model")}
+    return dict(n=len(rows), matched=sum(r["matched"] for r in rows), by_kind=by_kind, rows=rows)
+
+
 def main():
-    RESULTS.mkdir(exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
     with open(RESULTS / "accuracy_log.jsonl", "w", encoding="utf-8") as log:
         out = dict(
             text=text_recognition(log),
+            text_holdout=text_recognition(log, ref.HOLDOUT_TEXT_CASES, "text_holdout"),
             estimate_reference=reference_scenarios(log),
             estimate_grid=estimate_grid(),
             js_parity=js_parity(),
             price_parsing=price_parsing(log),
+            price_holdout=price_parsing(log, ref.HOLDOUT_PRICE_CASES, "price_holdout"),
+            field_parsing=field_parsing(log),
+            alias_holdout=alias_holdout(log),
             listing_parsing=listing_parsing(log),
             market_reference=market_reference(log),
             market_monte_carlo=market_monte_carlo(log),
+            market_spread_mc=market_spread_mc(log),
             market_coverage=market_coverage(log),
         )
     (RESULTS / "accuracy.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")

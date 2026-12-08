@@ -1,5 +1,6 @@
 import logging
 import math
+import os
 import sys
 import threading
 import time
@@ -19,7 +20,8 @@ ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 MODEL_TIMEOUT = 20.0
 LOAD_RETRY_SECONDS = 60.0
 DOWNLOAD_TIMEOUT = 15
-MAX_PENDING = 2
+MAX_PENDING = int(os.getenv("AUINT_CV_QUEUE", "10"))
+LOAD_GRACE = 40.0
 CLASSES = ("minor", "moderate", "severe")
 
 MESSAGES = {
@@ -52,6 +54,8 @@ def _check_image(data):
                 return f"изображение меньше {MIN_SIDE} пикселей по короткой стороне"
             if width * height > MAX_PIXELS:
                 return "слишком большое разрешение"
+            if im.format == "JPEG":
+                im.draft("RGB", (160, 160))
             im.load()
     except Exception:
         return "не удалось прочитать изображение"
@@ -214,7 +218,7 @@ class SeverityService:
             return self._respond("error", items, started)
         future.add_done_callback(self._release)
         try:
-            results, tau = future.result(timeout=self._timeout)
+            results, tau = future.result(timeout=self._timeout + (0.0 if self._model is not None else LOAD_GRACE))
         except FutureTimeout:
             future.cancel()
             return self._respond("timeout", items, started)
