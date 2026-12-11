@@ -49,7 +49,7 @@ export default function PhotoSeverity({ result, loading, value, onChange }) {
       <div className="sev-foot">
         {source === "model" && "Принято значение модели"}
         {source === "manual" && `Выбрано вручную${result.status === "ok" ? ` (модель: ${hint})` : ""}`}
-        {source === "none" && "Тяжесть не указана: учитывается только количество фото"}
+        {source === "none" && "Тяжесть не указана. Оценка строится по описанию и выбранным зонам."}
         {value && <button type="button" className="link-btn" onClick={() => onChange(null)}>Не указывать</button>}
       </div>
       <p className="note">Модель оценивает только тяжесть, а не повреждённые детали — категории отметьте на схеме автомобиля.</p>

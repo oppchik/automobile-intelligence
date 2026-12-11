@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "../lib/engine.js";
 import { suggestedSeverity } from "../lib/severity.js";
+import { MAX_PHOTOS, preparePhoto } from "../lib/preparePhotos.js";
 import * as api from "../lib/api.js";
 import { Card, Field, Segmented } from "./ui.jsx";
 import Stepper from "./Stepper.jsx";
@@ -38,6 +39,9 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
   const [types, setTypes] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [photoFiles, setPhotoFiles] = useState([]);
+  const [photoError, setPhotoError] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  const preparation = useRef(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef(null);
   const [severityResult, setSeverityResult] = useState(null);
@@ -106,8 +110,10 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
     setCategories(x.categories.filter((c) => damageCategories.some((d) => d.value === c)));
     setDescription("");
     setTypes([]);
-    setPhotos([]);
-    setPhotoFiles([]);
+    preparation.current = null;
+    setPreparing(false);
+    setPhotoError("");
+    applyPhotoFiles([]);
     setErrors({});
     setStep(2);
     setSeverityResult(null);
@@ -129,17 +135,44 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
     setTypes((prev) => (prev.includes(label) ? prev.filter((t) => t !== label) : [...prev, label]));
   }
 
+  useEffect(() => {
+    const urls = photoFiles.map((file) => URL.createObjectURL(file));
+    setPhotos(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [photoFiles]);
+
+  useEffect(() => () => {
+    preparation.current = null;
+    classifyRef.current?.abort();
+  }, []);
+
   function applyPhotoFiles(files) {
-    photos.forEach((u) => URL.revokeObjectURL(u));
-    const next = files.slice(0, 6);
-    setPhotoFiles(next);
-    setPhotos(next.map((f) => URL.createObjectURL(f)));
-    runClassification(next);
+    setPhotoFiles(files);
+    runClassification(files);
   }
 
-  function addPhotos(list) {
-    const incoming = [...list].filter((f) => f.type.startsWith("image/"));
-    if (incoming.length) applyPhotoFiles([...photoFiles, ...incoming]);
+  async function addPhotos(list) {
+    if (preparation.current || !list.length) return;
+    const available = MAX_PHOTOS - photoFiles.length;
+    const incoming = Array.from(list).slice(0, available);
+    const messages = list.length > available ? [`Можно добавить до ${MAX_PHOTOS} фото.`] : [];
+    const operation = {};
+    preparation.current = operation;
+    setPreparing(true);
+    setPhotoError("");
+    const next = [...photoFiles];
+    for (const file of incoming) {
+      try {
+        next.push(await preparePhoto(file));
+      } catch (error) {
+        messages.push(`${file.name}: ${error.message}`);
+      }
+      if (preparation.current !== operation) return;
+    }
+    preparation.current = null;
+    if (next.length > photoFiles.length) applyPhotoFiles(next);
+    setPhotoError(messages.join(" "));
+    setPreparing(false);
   }
 
   function handlePhotos(e) {
@@ -181,10 +214,11 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
     classifyRef.current = controller;
     setSeverityLoading(true);
     const res = await api.classifyPhotos(files, controller.signal);
-    if (controller.signal.aborted || !res) return;
+    if (controller.signal.aborted) return;
+    setSeverityLoading(false);
+    if (!res) return;
     setSeverityResult(res);
     setPhotoSeverity(suggestedSeverity(res));
-    setSeverityLoading(false);
   }
 
   async function handleCalculate() {
@@ -194,7 +228,7 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
       return setStep(1);
     }
     const fullDescription = [description.trim(), types.join(", ")].filter(Boolean).join(". ");
-    if (!fullDescription && categories.length === 0 && photos.length === 0) {
+    if (!fullDescription && categories.length === 0 && photoFiles.length === 0) {
       return setError("Опишите проблему, отметьте зону на схеме или загрузите фото");
     }
     setError("");
@@ -207,7 +241,7 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
 
     const payload = {
       brand, model, year: +year, mileage: +mileage, region, condition,
-      description: fullDescription, damage_categories: categories, photo_count: photos.length, photo_severity: photoSeverity,
+      description: fullDescription, damage_categories: categories, photo_count: photoFiles.length, photo_severity: photoSeverity,
     };
     const started = Date.now();
     const r = await api.calculate(payload);
@@ -300,7 +334,7 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
                   </div>
                   {errors.region && <div className="field-err">{errors.region}</div>}
                 </Field>
-                <Field label="VIN-код">
+                <Field label="VIN-код (необязательно)">
                   <div className="field-icon is-brand">
                     <input className="upper" type="text" maxLength={17} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="17 символов" value={vin} onChange={(e) => { setVin(e.target.value.toUpperCase()); clearError("vin"); }} />
                     <IconQr />
@@ -317,7 +351,7 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
               </div>
               <div className="banner">
                 <span className="banner-ic"><IconInfo /></span>
-                <p>Указание VIN-кода позволяет нам автоматически загрузить комплектацию и историю обслуживания, что повышает точность оценки на 40%.</p>
+                <p>Для расчёта достаточно марки, модели, года, пробега и города.</p>
               </div>
               <div className="form-actions">
                 <button type="button" className="btn-text" onClick={() => onHome && onHome()}>
@@ -370,21 +404,23 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
                   onDrop={(e) => { e.preventDefault(); setDragOver(false); addPhotos(e.dataTransfer.files); }}
                 >
                   <div className="dz-ic"><IconUpload /></div>
-                  <p className="dz-title">Перетащите фото сюда</p>
-                  <p className="dz-hint">Поддерживаются форматы JPG, PNG до 10МБ каждое</p>
-                  <button type="button" className="dz-btn" onClick={() => fileInput.current && fileInput.current.click()}>Обзор файлов</button>
-                  <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={handlePhotos} />
+                  <p className="dz-title">Добавьте фото повреждений</p>
+                  <p className="dz-hint">До 6 фото по 30 МБ. JPG, PNG, WebP и HEIC, если браузер его открывает. Фото уменьшаются перед отправкой.</p>
+                  <button type="button" className="dz-btn" disabled={preparing || photoFiles.length >= MAX_PHOTOS} onClick={() => fileInput.current && fileInput.current.click()}>Выбрать фото</button>
+                  <input ref={fileInput} type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif" multiple hidden onChange={handlePhotos} />
                 </div>
+                {preparing && <p className="note" role="status">Подготавливаем фото…</p>}
+                {photoError && <p className="err-text photo-error" role="alert">{photoError}</p>}
                 {photos.length > 0 && (
                   <div className="thumbs">
                     {photos.map((src, i) => (
                       <div className="thumb" key={src}>
                         <img src={src} alt={`Фото повреждения ${i + 1}`} />
-                        <button type="button" className="thumb-x" aria-label={`Удалить фото ${i + 1}`} onClick={() => removePhoto(i)}><IconClose /></button>
+                        <button type="button" className="thumb-x" disabled={preparing} aria-label={`Удалить фото ${i + 1}`} onClick={() => removePhoto(i)}><IconClose /></button>
                       </div>
                     ))}
-                    {photos.length < 6 && (
-                      <button type="button" className="thumb-add" aria-label="Добавить фото" onClick={() => fileInput.current && fileInput.current.click()}>
+                    {photos.length < MAX_PHOTOS && (
+                      <button type="button" className="thumb-add" disabled={preparing} aria-label="Добавить фото" onClick={() => fileInput.current && fileInput.current.click()}>
                         <IconPlus />
                       </button>
                     )}
@@ -392,12 +428,12 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
                 )}
                 <div className="tip">
                   <span className="tip-ic"><IconBulb /></span>
-                  <p>Совет: Делайте снимки с разных ракурсов и при хорошем освещении. Это ускорит работу AI-оценщика.</p>
+                  <p>Снимите повреждение при хорошем освещении. Общий план и крупный план помогают рассмотреть деталь.</p>
                 </div>
                 <PhotoSeverity result={severityResult} loading={severityLoading} value={photoSeverity} onChange={setPhotoSeverity} />
               </Card>
               <div className="calc-wrap">
-                <button type="button" className="btn btn--xl" onClick={handleCalculate} disabled={loading || severityLoading}>
+                <button type="button" className="btn btn--xl" onClick={handleCalculate} disabled={loading || preparing || severityLoading}>
                   Рассчитать стоимость
                   <IconCalc />
                 </button>
@@ -462,12 +498,18 @@ function ResultView({ result, scenarios, estimate, market, variantIndex, onVaria
       <Card>
         <span className={`badge badge-${severityLevel}`}><i className="dot" />Повреждения: {severityName}</span>
         <h3 style={{ marginTop: 10 }}>{result.brand} {result.model}, {result.year} · {result.mileage.toLocaleString("ru-RU")} км</h3>
+        <p className="note">Степень повреждений влияет на смету ремонта и оценку цены автомобиля с повреждениями. Ниже указаны зоны, учтённые в расчёте.</p>
+        <div className="damage-scale" aria-label="Шкала повреждений">
+          {["Лёгкие", "Средние", "Тяжёлые"].map((label, index) => (
+            <span key={label} className={index === severityLevel ? "selected" : ""} aria-current={index === severityLevel ? "true" : undefined}>{label}</span>
+          ))}
+        </div>
         <div className="chips">
           {result.category_labels.map((p) => <span key={p} className="chip">{p}</span>)}
         </div>
       </Card>
 
-      <p className="note">Единый MVP-расчёт: смета с выбранными запчастями → рыночная оценка → финансовые сценарии и советчик. {result.mvp_source === "local_demo_listings" ? "Цены автомобиля взяты из учебных объявлений." : "Недостаточно рыночных аналогов: используются исходные демонстрационные цены."}</p>
+      <p className="note">Советчик сравнивает цену продажи и затраты на ремонт. {result.mvp_source === "local_demo_listings" ? "Цены автомобиля взяты из учебных объявлений." : "Недостаточно рыночных аналогов: используются исходные демонстрационные цены."}</p>
       <div className={`recommend ${s.decision}`}>
         <div className="ic">{DECISION_ICON[s.decision]}</div>
         <div>

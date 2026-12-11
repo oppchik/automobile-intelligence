@@ -20,18 +20,25 @@ export default function AccountPage({ user, historyCount, offline, onAuth, onLog
 
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     if (!email.trim() || !password) return setError("Введите email и пароль");
     if (mode === "register" && password.length < 8) return setError("Пароль должен быть не короче 8 символов");
     setError("");
     setBusy(true);
-    const res = await onAuth(mode, {
-      email,
-      password,
-      ...(mode === "register" && name.trim() ? { name: name.trim() } : {}),
-    });
-    setBusy(false);
-    if (res.error) return setError(res.error);
-    setPassword("");
+    try {
+      const res = await onAuth(mode, {
+        email: email.trim(),
+        password,
+        ...(mode === "register" && name.trim() ? { name: name.trim() } : {}),
+      });
+      if (res.error) return setError(res.error);
+      setPassword("");
+      setMode("login");
+    } catch {
+      setError("Не удалось завершить запрос. Попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (user) {
@@ -66,7 +73,7 @@ export default function AccountPage({ user, historyCount, offline, onAuth, onLog
         будут привязаны к аккаунту.
       </p>
       <div style={{ margin: "14px 0" }}>
-        <Segmented options={MODES} value={mode} onChange={(m) => { setMode(m); setError(""); }} />
+        <Segmented options={MODES} value={mode} onChange={(m) => { if (!busy) { setMode(m); setError(""); } }} />
       </div>
       <form onSubmit={submit} className="auth-form">
         {mode === "register" && (
@@ -86,7 +93,7 @@ export default function AccountPage({ user, historyCount, offline, onAuth, onLog
         <CirButton className="cir-btn--block" arrow={false} type="submit" disabled={busy}>
           {busy ? "Подождите…" : mode === "register" ? "Создать аккаунт" : "Войти"}
         </CirButton>
-        <div className="err-text">{error}</div>
+        {error && <div className="err-text" role="alert">{error}</div>}
       </form>
     </Card>
   );

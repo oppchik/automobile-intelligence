@@ -13,14 +13,14 @@ import { failedResult, normalizeResult } from "./severity.js";
 const BASE = import.meta.env.VITE_API_URL || "/api";
 let backendOk = true;
 
-async function call(path, options) {
-  const token = getToken();
+async function call(path, options, { anonymous = false } = {}) {
+  const token = anonymous ? null : getToken();
   const res = await fetch(`${BASE}${path}`, {
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     ...options,
   });
   if (!res.ok) {
-    if (res.status === 401 && token) {
+    if (res.status === 401 && token && getToken() === token) {
       clearToken();
       window.dispatchEvent(new Event("ai-auth-expired"));
     }
@@ -186,17 +186,23 @@ export async function deleteHistoryItem(id) {
 }
 
 export async function authenticate(mode, form) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
     const data = await call(`/auth/${mode}`, {
       method: "POST",
       body: JSON.stringify({ ...form, session_id: getSessionId() }),
-    });
+      signal: controller.signal,
+    }, { anonymous: true });
     setToken(data.token);
     return { user: data.user, claimed: data.claimed };
   } catch (e) {
     if (e.status === 422 && !e.detail) return { error: "Проверьте email и пароль: пароль не короче 8 символов" };
     if (e.status) return { error: e.detail || "Не удалось выполнить запрос" };
-    return { error: "Сервер недоступен: войти можно только при подключении к серверу" };
+    if (controller.signal.aborted) return { error: "Сервер долго отвечает. Попробуйте ещё раз." };
+    return { error: "Сервер недоступен. Проверьте подключение и повторите попытку." };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
