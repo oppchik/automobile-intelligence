@@ -54,14 +54,16 @@ export default function AdvisorCard({ result, scenarios, onSave }) {
   }, [result, scenarios.upkeep_per_year]);
 
   useEffect(() => {
+    const id = ++requestId.current;
     const built = buildAdvicePayload(result, scenarios, conditions);
     if (built.error) {
       setError(built.error);
+      setAdvice(null);
+      setBusy(false);
       return undefined;
     }
     setError("");
     setSaved(false);
-    const id = ++requestId.current;
     setBusy(true);
     const timer = setTimeout(async () => {
       try {
@@ -70,12 +72,18 @@ export default function AdvisorCard({ result, scenarios, onSave }) {
         setAdvice(data);
         setPayload(built.payload);
       } catch (e) {
-        if (id === requestId.current) setError(e.message);
+        if (id === requestId.current) {
+          setAdvice(null);
+          setError(e.message);
+        }
       } finally {
         if (id === requestId.current) setBusy(false);
       }
     }, 250);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      requestId.current++;
+    };
   }, [result, scenarios.cost, scenarios.upkeep_per_year, conditions]);
 
   const set = (patch) => setConditions((c) => ({ ...c, ...patch }));
@@ -90,50 +98,10 @@ export default function AdvisorCard({ result, scenarios, onSave }) {
     <Card>
       <div className="advisor-head">
         <h3>Советчик: затраты и выгоды</h3>
-        <span className="advisor-status">{busy ? "Пересчитываем…" : advice ? "Расчёт актуален" : ""}</span>
+        <span className="advisor-status" role="status">{busy ? "Пересчитываем…" : advice ? "Расчёт актуален" : ""}</span>
       </div>
 
-      <div className="advisor-conditions">
-        <Field label="Цель">
-          <Segmented options={GOALS} value={conditions.goal} onChange={(goal) => set({ goal })} />
-        </Field>
-        <Field label="Срок владения, лет">
-          <div className="range-row">
-            <input
-              type="range" min="1" max="10" step="1" value={conditions.years}
-              onChange={(e) => set({ years: +e.target.value })} aria-label="Срок владения, лет"
-            />
-            <b>{conditions.years}</b>
-          </div>
-        </Field>
-        <div className="row-2">
-          <Field label="Бюджет на ремонт, ₽">
-            <input
-              type="number" min="0" step="1000" inputMode="numeric" placeholder="Без ограничения"
-              value={conditions.repairBudget} onChange={(e) => set({ repairBudget: e.target.value })}
-            />
-          </Field>
-          <Field label="Расходы на владение в год, ₽">
-            <input
-              type="number" min="0" step="1000" inputMode="numeric"
-              value={conditions.annualCost} onChange={(e) => set({ annualCost: e.target.value })}
-            />
-          </Field>
-        </div>
-        <div className="row-2">
-          <Field label="Транспорт взамен в год, ₽">
-            <input
-              type="number" min="0" step="1000" inputMode="numeric" placeholder="Такси, каршеринг"
-              value={conditions.transport} onChange={(e) => set({ transport: e.target.value })}
-            />
-          </Field>
-          <Field label="Осторожность">
-            <Segmented options={RISKS} value={conditions.risk} onChange={(risk) => set({ risk })} />
-          </Field>
-        </div>
-      </div>
-
-      <div className="err-text">{error}</div>
+      {error && <div className="err-text" role="alert">{error}</div>}
 
       {advice && (
         <div className={busy ? "advisor-body is-busy" : "advisor-body"}>
@@ -152,9 +120,11 @@ export default function AdvisorCard({ result, scenarios, onSave }) {
           </div>
 
           <h4 className="advisor-sub">Затраты и выгоды по сценариям</h4>
+          <p className="note">Итог в рублях после вычета расходов. Для сравнения выгоднее вариант с большей суммой.</p>
           <CostBenefitChart advice={advice} />
 
           <h4 className="advisor-sub">Как меняется итог со сроком владения</h4>
+          <p className="note">По горизонтали показаны годы, по вертикали — итог в рублях. Будущие суммы пересчитаны в сегодняшние деньги.</p>
           <TimelineChart advice={advice} />
 
           <h4 className="advisor-sub">Как посчитано</h4>
@@ -195,6 +165,48 @@ export default function AdvisorCard({ result, scenarios, onSave }) {
           </CirButton>
         </div>
       )}
+      <details className="advisor-settings">
+        <summary>Изменить цель и расходы</summary>
+        <div className="advisor-conditions">
+          <Field label="Цель">
+            <Segmented options={GOALS} value={conditions.goal} onChange={(goal) => set({ goal })} />
+          </Field>
+          <Field label="Срок владения, лет">
+            <div className="range-row">
+              <input
+                type="range" min="1" max="10" step="1" value={conditions.years}
+                onChange={(e) => set({ years: +e.target.value })} aria-label="Срок владения, лет"
+              />
+              <b>{conditions.years}</b>
+            </div>
+          </Field>
+          <div className="row-2">
+            <Field label="Бюджет на ремонт, ₽">
+              <input
+                type="number" min="0" step="1000" inputMode="numeric" placeholder="Без ограничения"
+                value={conditions.repairBudget} onChange={(e) => set({ repairBudget: e.target.value })}
+              />
+            </Field>
+            <Field label="Расходы на владение в год, ₽">
+              <input
+                type="number" min="0" step="1000" inputMode="numeric"
+                value={conditions.annualCost} onChange={(e) => set({ annualCost: e.target.value })}
+              />
+            </Field>
+          </div>
+          <div className="row-2">
+            <Field label="Транспорт взамен в год, ₽">
+              <input
+                type="number" min="0" step="1000" inputMode="numeric" placeholder="Такси, каршеринг"
+                value={conditions.transport} onChange={(e) => set({ transport: e.target.value })}
+              />
+            </Field>
+            <Field label="Осторожность">
+              <Segmented options={RISKS} value={conditions.risk} onChange={(risk) => set({ risk })} />
+            </Field>
+          </div>
+        </div>
+      </details>
     </Card>
   );
 }
