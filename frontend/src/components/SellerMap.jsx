@@ -7,6 +7,7 @@ import {
   pickupText, pinLabel, plural, resolveOrigin, sortGroups,
 } from "../lib/sellers.js";
 import { BLANK_STYLE, MAP_LOCALE, MAP_STYLES, findStyle, lineData, loadStyle } from "../lib/mapStyle.js";
+import { createFlatLib } from "../lib/flatMap.js";
 import { Card } from "./ui.jsx";
 import { CirButton, CirCheck, CirSearch } from "./cirrus.jsx";
 
@@ -54,6 +55,7 @@ export default function SellerMap({ regions, region, scale, active, picked, onPi
   const [tilted, setTilted] = useState(false);
   const [hoverId, setHoverId] = useState(null);
   const [popupTick, setPopupTick] = useState(0);
+  const [flat, setFlat] = useState(false);
 
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -106,38 +108,54 @@ export default function SellerMap({ regions, region, scale, active, picked, onPi
   useEffect(() => {
     if (!active || mapRef.current || mapState === "failed") return undefined;
     let cancelled = false;
-    (async () => {
-      try {
-        const [mod] = await Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]);
-        if (cancelled || !containerRef.current) return;
-        const lib = mod.default || mod;
-        const start = centerRef.current ? [centerRef.current.lon, centerRef.current.lat] : [60, 56];
-        const map = new lib.Map({
-          container: containerRef.current,
-          center: start,
-          zoom: 10,
-          style: BLANK_STYLE,
-          locale: MAP_LOCALE,
-          attributionControl: { compact: true },
-        });
-        map.addControl(new lib.NavigationControl({ visualizePitch: true }), "top-right");
-        map.addControl(new lib.FullscreenControl({ container: containerRef.current.parentElement }), "top-right");
-        map.addControl(new lib.ScaleControl({ unit: "metric" }), "bottom-left");
-        map.on("style.load", () => addLine(map, lineRef.current));
-        map.on("pitchend", () => setTilted(map.getPitch() > 5));
-        map.on("error", (event) => {
-          if (event.sourceId && event.sourceId !== "seller-line") setTileFailed(true);
-        });
-        map.on("sourcedata", (event) => {
-          if (event.tile && event.sourceId !== "seller-line") setTileFailed(false);
-        });
-        libRef.current = lib;
-        mapRef.current = map;
-        setMapState("ready");
-      } catch {
+    const attach = (lib, map) => {
+      map.on("style.load", () => addLine(map, lineRef.current));
+      map.on("pitchend", () => setTilted(map.getPitch() > 5));
+      map.on("error", (event) => {
+        if (event.sourceId && event.sourceId !== "seller-line") setTileFailed(true);
+      });
+      map.on("sourcedata", (event) => {
+        if (event.tile && event.sourceId !== "seller-line") setTileFailed(false);
+      });
+      libRef.current = lib;
+      mapRef.current = map;
+      setMapState("ready");
+    };
+    const startPoint = () => (centerRef.current ? [centerRef.current.lon, centerRef.current.lat] : [60, 56]);
+    const startVector = async () => {
+      const [mod] = await Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]);
+      if (cancelled || !containerRef.current) return;
+      const lib = mod.default || mod;
+      const map = new lib.Map({
+        container: containerRef.current,
+        center: startPoint(),
+        zoom: 10,
+        style: BLANK_STYLE,
+        locale: MAP_LOCALE,
+        attributionControl: { compact: true },
+      });
+      map.addControl(new lib.NavigationControl({ visualizePitch: true }), "top-right");
+      map.addControl(new lib.FullscreenControl({ container: containerRef.current.parentElement }), "top-right");
+      map.addControl(new lib.ScaleControl({ unit: "metric" }), "bottom-left");
+      attach(lib, map);
+    };
+    const startFlat = async () => {
+      const [mod] = await Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")]);
+      if (cancelled || !containerRef.current) return;
+      containerRef.current.replaceChildren();
+      containerRef.current.className = "map-canvas";
+      const lib = createFlatLib(mod.default || mod);
+      setFlat(true);
+      attach(lib, new lib.Map({ container: containerRef.current, center: startPoint(), zoom: 10 }));
+    };
+    startVector()
+      .catch((error) => {
+        console.warn("MapLibre:", error);
+        return startFlat();
+      })
+      .catch(() => {
         if (!cancelled) setMapState("failed");
-      }
-    })();
+      });
     return () => { cancelled = true; };
   }, [active, mapState]);
 
@@ -147,7 +165,7 @@ export default function SellerMap({ regions, region, scale, active, picked, onPi
   }, []);
 
   useEffect(() => {
-    if (mapState !== "ready") return undefined;
+    if (mapState !== "ready" || flat) return undefined;
     let cancelled = false;
     loadStyle(styleId).then(
       (style) => {
@@ -162,7 +180,7 @@ export default function SellerMap({ regions, region, scale, active, picked, onPi
       },
     );
     return () => { cancelled = true; };
-  }, [mapState, styleId]);
+  }, [mapState, styleId, flat]);
 
   useEffect(() => {
     if (!active || mapState !== "ready") return undefined;
@@ -379,17 +397,21 @@ export default function SellerMap({ regions, region, scale, active, picked, onPi
           <p className="map-msg">Сервер недоступен — показаны локальные демонстрационные данные.</p>
         )}
 
+        {flat && <p className="map-msg">Упрощённая карта: векторная не запустилась в этом браузере.</p>}
+
         <div className="map-grid">
           <div className="map-box">
             {mapState === "ready" && (
-              <div className="map-tools">
-                <div className="map-tools__group" role="group" aria-label="Вид карты">
-                  {MAP_STYLES.map((m) => (
-                    <button type="button" key={m.id} aria-pressed={styleId === m.id} onClick={() => setStyleId(m.id)}>{m.label}</button>
-                  ))}
-                </div>
+              <div className={"map-tools" + (flat ? " map-tools--flat" : "")}>
+                {!flat && (
+                  <div className="map-tools__group" role="group" aria-label="Вид карты">
+                    {MAP_STYLES.map((m) => (
+                      <button type="button" key={m.id} aria-pressed={styleId === m.id} onClick={() => setStyleId(m.id)}>{m.label}</button>
+                    ))}
+                  </div>
+                )}
                 <div className="map-tools__group">
-                  <button type="button" aria-pressed={tilted} onClick={toggleTilt}>3D</button>
+                  {!flat && <button type="button" aria-pressed={tilted} onClick={toggleTilt}>3D</button>}
                   <button type="button" onClick={() => { popupRef.current?.remove(); fitAll(); }}>Все точки</button>
                 </div>
               </div>
