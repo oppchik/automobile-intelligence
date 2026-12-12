@@ -654,3 +654,34 @@ input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-in
 .damage-scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0}
 .damage-scale span{border-top:4px solid currentColor;padding-top:5px;font-size:12px;color:var(--muted)}
 .damage-scale .selected{color:inherit;font-weight:700}
+.help .help-grid>*{margin:0}
+.hero-sample{margin-left:auto;max-width:460px;padding:32px;border-radius:24px;background:#171718;border:1px solid #2a2a2d;color:#fff}
+.hero-sample small{color:#9ca3af}
+.hero-sample>b{display:block;font-size:28px;margin:4px 0 20px}
+.hero-sample dl{margin:0}
+.hero-sample dl div,.hero-sample p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:12px 0;border-top:1px solid #2a2a2d}
+.hero-sample dt{color:#9ca3af}
+.hero-sample dd{margin:0;font-weight:700}
+.hero-sample strong{color:#4ade80;font-size:22px}
+.an{color:#fff;margin-bottom:24px}
+.an h1{margin:0 0 4px}
+.an>p{margin:0 0 20px;color:#9ca3af}
+.an-grid{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.an-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border-radius:24px;background:#171718;border:1px solid #2a2a2d}
+.an-card small,.an-card span{color:#9ca3af;font-size:12px}
+.an-card>b{font-size:28px}
+.an-card--accent{background:var(--brand);border-color:var(--brand)}
+.an-card--accent small{color:#fff}
+.an-card .an-down{color:#f87171}
+.an-wide{grid-column:span 2;align-items:stretch}
+.an-bar,.an-range{position:relative;align-self:stretch;height:6px;border-radius:6px;background:#2a2a2d}
+.an-bar i{display:block;height:100%;border-radius:6px;background:#22c55e}
+.an-range{margin:34px 40px 30px}
+.an-range i{position:absolute;top:0;bottom:0;background:var(--brand)}
+.an-range em{position:absolute;bottom:12px;transform:translateX(-50%);font:700 11px/1 inherit;font-size:11px;white-space:nowrap}
+.an-range em::after{content:"";position:absolute;left:50%;top:14px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff}
+.an-range em:last-child{bottom:auto;top:18px}
+.an-range em:last-child::after{top:-17px}
+.an-scale{display:flex;justify-content:space-between}
+.an-btn{align-self:stretch;border:0;border-radius:12px;padding:12px;background:#fff;color:var(--brand);font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:767px){.an-grid{grid-template-columns:1fr}.an-wide{grid-column:auto}}

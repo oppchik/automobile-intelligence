@@ -19,7 +19,7 @@ const DECISION_ICON = { repair: "✓", sell: "○", inspect: "!" };
 const DAMAGE_TYPES = ["Царапины", "Вмятины", "Разбито стекло", "Трещины", "Сколы", "Нарушение геометрии"];
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
 
-export default function CalcPage({ catalog, onSaveHistory, offline, prefill, selectedParts = [], onRemovePart, onHome }) {
+export default function CalcPage({ onMarket, catalog, onSaveHistory, offline, prefill, selectedParts = [], onRemovePart, onHome }) {
   const brands = catalog.brands;
   const regions = catalog.regions;
   const conditions = catalog.conditions;
@@ -73,12 +73,18 @@ export default function CalcPage({ catalog, onSaveHistory, offline, prefill, sel
     if (!result) return;
     let cancelled = false;
     setMarket(null);
+    onMarket?.(null);
+    const cost = integrated.estimate?.variants?.[variantIndex]?.amounts?.total ?? result.variants[variantIndex].cost;
     api.fetchMarketValue({
       brand: result.brand, model: result.model, year: result.year,
       mileage: result.mileage, region: result.region,
-      repair_cost: integrated.estimate?.variants?.[variantIndex]?.amounts?.total ?? result.variants[variantIndex].cost,
+      repair_cost: cost,
       severity: result.severity,
-    }).then((next) => { if (!cancelled) setMarket(next); });
+    }).then((next) => {
+      if (cancelled) return;
+      setMarket(next);
+      onMarket?.({ market: next, cost, car: `${result.brand} ${result.model}, ${result.year} • ${result.mileage.toLocaleString("ru-RU")} км` });
+    });
     return () => { cancelled = true; };
   }, [result, estimate, selectedParts, variantIndex]); // eslint-disable-line
 
