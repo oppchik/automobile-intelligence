@@ -124,7 +124,7 @@ export default function AdvisorCard({ result, scenarios, onSave }) {
           <CostBenefitChart advice={advice} />
 
           <h4 className="advisor-sub">Как меняется итог со сроком владения</h4>
-          <p className="note">По горизонтали показаны годы, по вертикали — итог в рублях. Будущие суммы пересчитаны в сегодняшние деньги.</p>
+          <p className="note">По горизонтали показано, через сколько лет продать машину, по вертикали — итог в рублях с учётом износа, без расходов на владение для линий продажи. Будущие суммы пересчитаны в сегодняшние деньги.</p>
           <TimelineChart advice={advice} />
 
           <h4 className="advisor-sub">Как посчитано</h4>

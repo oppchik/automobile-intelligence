@@ -1,3 +1,4 @@
+import Dashboard from "./Dashboard.jsx";
 import { useState } from "react";
 import { Card, Field, Segmented } from "./ui.jsx";
 import { CirButton } from "./cirrus.jsx";
@@ -7,10 +8,8 @@ const MODES = [
   { value: "register", label: "Регистрация" },
 ];
 
-const formatDate = (value) =>
-  value ? new Date(value).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "";
 
-export default function AccountPage({ user, historyCount, offline, onAuth, onLogout, onOpenHistory }) {
+export default function AccountPage({ user, items = [], onNewCalc, onRecalc, offline, onAuth, onLogout, onOpenHistory }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -42,28 +41,7 @@ export default function AccountPage({ user, historyCount, offline, onAuth, onLog
   }
 
   if (user) {
-    return (
-      <Card title="Личный кабинет">
-        <div className="account-head">
-          <div className="avatar" aria-hidden="true">{(user.name || user.email).slice(0, 1).toUpperCase()}</div>
-          <div>
-            <b>{user.name || user.email}</b>
-            {user.name && <small>{user.email}</small>}
-            {user.created_at && <small>В сервисе с {formatDate(user.created_at)}</small>}
-          </div>
-        </div>
-        <div className="kv-grid account-stats">
-          <div><span>Сохранённых расчётов</span><b>{historyCount}</b></div>
-          <div><span>Хранение истории</span><b>В аккаунте</b></div>
-          <div><span>Доступ</span><b>{offline ? "Нет связи" : "С любого устройства"}</b></div>
-        </div>
-        <p className="note">История расчётов привязана к аккаунту и хранится на сервере: после входа с другого устройства она будет на месте.</p>
-        <div className="account-actions">
-          <CirButton arrow={false} onClick={onOpenHistory}>Открыть историю</CirButton>
-          <CirButton variant="ghost" arrow={false} onClick={onLogout}>Выйти</CirButton>
-        </div>
-      </Card>
-    );
+    return <Dashboard user={user} items={items} offline={offline} onLogout={onLogout} onOpenHistory={onOpenHistory} onNewCalc={onNewCalc} onRecalc={onRecalc} />;
   }
 
   return (

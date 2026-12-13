@@ -148,8 +148,8 @@ export function compareScenarios(input) {
   for (let year = 0; year <= years; year += 1) {
     timeline.push({
       year,
-      sell_as_is: round2(sellNow),
-      repair_sell: round2(repairAndSell),
+      sell_as_is: round2(afterRepair ? (resalePv(year) * asIs) / afterRepair : sellNow),
+      repair_sell: round2(resalePv(year) - repairCost),
       repair_keep: transport === null ? null : round2(-repairCost - costsPv(year) + transportPv(year) + resalePv(year)),
     });
   }

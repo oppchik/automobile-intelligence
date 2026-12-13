@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header, { BottomNav } from "./components/Header.jsx";
 import CalcPage from "./components/CalcPage.jsx";
 import PartsPage from "./components/PartsPage.jsx";
+import MarketAnalytics from "./components/MarketAnalytics.jsx";
 import SellerMap from "./components/SellerMap.jsx";
 import HistoryPage from "./components/HistoryPage.jsx";
 import AccountPage from "./components/AccountPage.jsx";
@@ -12,6 +13,17 @@ import { load, save } from "./lib/storage.js";
 
 export default function App() {
   const [active, setActive] = useState("home");
+  const [marketInfo, setMarketInfo] = useState(null);
+
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) e.target.blur();
+      else setActive("home");
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [catalog, setCatalog] = useState(null);
   const [history, setHistory] = useState(() => load("ai_history", []));
   const [watchList, setWatchList] = useState(() => load("ai_watchlist", []));
@@ -136,7 +148,7 @@ export default function App() {
           <HomePage onNavigate={setActive} />
         </section>
         <section className={"tab-panel" + (active === "calc" ? " on" : "")}>
-          <CalcPage catalog={catalog} onSaveHistory={saveHistory} offline={offline} prefill={recalc} onHome={() => setActive("home")} selectedParts={selectedParts} onRemovePart={(key) => setSelectedParts((items) => items.filter((item) => item.key !== key))} />
+          <CalcPage active={active === "calc"} onProfile={() => setActive("account")} onMarket={setMarketInfo} catalog={catalog} onSaveHistory={saveHistory} offline={offline} prefill={recalc} onHome={() => setActive("home")} selectedParts={selectedParts} onRemovePart={(key) => setSelectedParts((items) => items.filter((item) => item.key !== key))} />
         </section>
         <section className={"tab-panel" + (active === "parts" ? " on" : "")}>
           <div className="page-wrap">
@@ -152,6 +164,7 @@ export default function App() {
         </section>
         <section className={"tab-panel" + (active === "map" ? " on" : "")}>
           <div className="page-wrap">
+            <MarketAnalytics info={marketInfo} onNavigate={setActive} />
             <SellerMap
               regions={catalog.regions}
               region={partsCtx.region}
@@ -181,11 +194,13 @@ export default function App() {
             <div className="page-narrow">
               <AccountPage
                 user={user}
-                historyCount={history.length}
+                items={history}
+                onNewCalc={() => setActive("calc")}
                 offline={offline}
                 onAuth={handleAuth}
                 onLogout={handleLogout}
                 onOpenHistory={() => setActive("history")}
+                onRecalc={recalcFromHistory}
               />
             </div>
           </div>

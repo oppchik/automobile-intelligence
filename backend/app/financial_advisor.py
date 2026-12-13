@@ -232,8 +232,12 @@ def compare_scenarios(
 
         timeline.append({
             "year": year,
-            "sell_as_is": round(sell_now, 2),
-            "repair_sell": round(repair_and_sell, 2),
+            "sell_as_is": round(
+                discounted_resale(year) * as_is_value / after_repair_value
+                if after_repair_value else sell_now,
+                2,
+            ),
+            "repair_sell": round(discounted_resale(year) - repair_cost, 2),
             "repair_keep": keep_at_year,
         })
 

@@ -86,6 +86,14 @@ test("the timeline spans every year and ends at the scenario value", () => {
   assert.equal(r.timeline[7].repair_keep, r.scenarios.repair_keep.value_rub);
 });
 
+test("sale lines start at the scenario value and fall with each year", () => {
+  const r = compareScenarios(CASES[1].input);
+  for (const key of ["sell_as_is", "repair_sell"]) {
+    assert.equal(r.timeline[0][key], r.scenarios[key].value_rub);
+    assert.ok(r.timeline.every((p, i) => i === 0 || p[key] < r.timeline[i - 1][key]));
+  }
+});
+
 test("without transport costs the keep scenario is empty and needs data", () => {
   const r = compareScenarios({ ...CASES[0].input, alternative_transport_per_year: null });
   assert.equal(r.recommendation, "needs_data");
