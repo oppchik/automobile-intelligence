@@ -21,7 +21,7 @@ const DECISION_ICON = { repair: "✓", sell: "○", inspect: "!" };
 const DAMAGE_TYPES = ["Царапины", "Вмятины", "Разбито стекло", "Трещины", "Сколы", "Нарушение геометрии"];
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
 
-export default function CalcPage({ active, onHistory, onMarket, catalog, onSaveHistory, offline, prefill, selectedParts = [], onRemovePart, onHome }) {
+export default function CalcPage({ active, onProfile, onMarket, catalog, onSaveHistory, offline, prefill, selectedParts = [], onRemovePart, onHome }) {
   const brands = catalog.brands;
   const regions = catalog.regions;
   const conditions = catalog.conditions;
@@ -477,8 +477,18 @@ export default function CalcPage({ active, onHistory, onMarket, catalog, onSaveH
         </div>
       )}
 
-      {step === 3 && (
-        <div className="page-mid">
+      {step === 4 && result && scenarios && (
+        <div className="page-fin">
+          <Report
+            result={mvpResult} scenarios={scenarios} variant={mvpResult.variants[variantIndex]}
+            amounts={integrated.estimate?.variants?.[variantIndex]?.amounts}
+            vin={vin} onDetails={() => setStep(3)} onProfile={onProfile} onRestart={() => setStep(1)}
+          />
+        </div>
+      )}
+
+      {(step === 3 || (step === 4 && result && scenarios)) && (
+        <div className={"page-mid" + (step === 4 ? " print-only" : "")}>
           <div className="results-top">
             <button type="button" className="btn-text btn-text--light" onClick={() => setStep(2)}>
               <IconBack />
@@ -514,15 +524,6 @@ export default function CalcPage({ active, onHistory, onMarket, catalog, onSaveH
         </div>
       )}
 
-      {step === 4 && result && scenarios && (
-        <div className="page-mid">
-          <Report
-            result={mvpResult} scenarios={scenarios} variant={mvpResult.variants[variantIndex]}
-            amounts={integrated.estimate?.variants?.[variantIndex]?.amounts}
-            onHistory={onHistory} onRestart={() => setStep(1)}
-          />
-        </div>
-      )}
     </div>
   );
 }

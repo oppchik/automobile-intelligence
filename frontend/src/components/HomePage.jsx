@@ -1,3 +1,4 @@
+import heroCar from "../assets/hero-car.avif";
 import { IconDamage, IconParts, IconMarket, IconAdvisor, IconArrowRight } from "./icons.jsx";
 
 const MODULES = [
@@ -32,18 +33,7 @@ const MODULES = [
 ];
 
 function HeroArt() {
-  return (
-    <div className="hero-sample">
-      <small>Пример расчёта</small>
-      <b>Чинить и продавать</b>
-      <dl>
-        <div><dt>Продать как есть</dt><dd>1 240 000 ₽</dd></div>
-        <div><dt>Ремонт</dt><dd>− 96 000 ₽</dd></div>
-        <div><dt>Продать после ремонта</dt><dd>1 450 000 ₽</dd></div>
-      </dl>
-      <p><span>Выгода от ремонта</span><strong>+ 114 000 ₽</strong></p>
-    </div>
-  );
+  return <img className="hero-photo" src={heroCar} alt="Audi RS5 Avant" />;
 }
 
 export default function HomePage({ onNavigate }) {

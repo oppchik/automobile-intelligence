@@ -14,7 +14,7 @@ export default function HelpPage({ onNavigate }) {
     <div className="page-wrap">
       <div className="page-wide help">
         <h1>Как это работает</h1>
-        <p className="lead">Пять шагов от данных об автомобиле до решения «чинить или продавать». Результат шагов 3–5 показывается на одной странице.</p>
+        <p className="lead">Четыре шага от данных об автомобиле до решения «чинить или продавать». Смета и отчет открываются на шагах 3 и 4.</p>
         <div className="help-grid">
           {STEPS.map((label, i) => (
             <Card key={label}>

@@ -148,7 +148,7 @@ export default function App() {
           <HomePage onNavigate={setActive} />
         </section>
         <section className={"tab-panel" + (active === "calc" ? " on" : "")}>
-          <CalcPage active={active === "calc"} onHistory={() => setActive("history")} onMarket={setMarketInfo} catalog={catalog} onSaveHistory={saveHistory} offline={offline} prefill={recalc} onHome={() => setActive("home")} selectedParts={selectedParts} onRemovePart={(key) => setSelectedParts((items) => items.filter((item) => item.key !== key))} />
+          <CalcPage active={active === "calc"} onProfile={() => setActive("account")} onMarket={setMarketInfo} catalog={catalog} onSaveHistory={saveHistory} offline={offline} prefill={recalc} onHome={() => setActive("home")} selectedParts={selectedParts} onRemovePart={(key) => setSelectedParts((items) => items.filter((item) => item.key !== key))} />
         </section>
         <section className={"tab-panel" + (active === "parts" ? " on" : "")}>
           <div className="page-wrap">
