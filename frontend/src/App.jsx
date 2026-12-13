@@ -184,7 +184,8 @@ export default function App() {
             <div className="page-narrow">
               <AccountPage
                 user={user}
-                historyCount={history.length}
+                items={history}
+                onNewCalc={() => setActive("calc")}
                 offline={offline}
                 onAuth={handleAuth}
                 onLogout={handleLogout}

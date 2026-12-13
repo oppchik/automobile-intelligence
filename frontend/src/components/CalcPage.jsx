@@ -5,6 +5,7 @@ import { MAX_PHOTOS, preparePhoto } from "../lib/preparePhotos.js";
 import * as api from "../lib/api.js";
 import { Card, Field, Segmented } from "./ui.jsx";
 import Stepper from "./Stepper.jsx";
+import Report from "./Report.jsx";
 import CarMap from "./CarMap.jsx";
 import {
   IconPin, IconQr, IconInfo, IconBack, IconNext, IconCheck, IconUpload, IconClose, IconPlus, IconBulb, IconCalc,
@@ -496,10 +497,12 @@ function ResultView({ result, scenarios, estimate, market, variantIndex, onVaria
   const severityName = ["лёгкие", "средние", "тяжёлые"][severityLevel];
 
   return (
-    <div className="results">
+    <div className="results dk">
       {offline && (
         <div className="offline-banner">● Офлайн-режим: сервер расчётов недоступен, показаны данные локального движка</div>
       )}
+
+      <Report result={result} scenarios={s} variant={variant} amounts={estimate?.variants?.[variantIndex]?.amounts} years={years} />
 
       <Card>
         <span className={`badge badge-${severityLevel}`}><i className="dot" />Повреждения: {severityName}</span>

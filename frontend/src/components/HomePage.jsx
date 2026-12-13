@@ -66,17 +66,6 @@ export default function HomePage({ onNavigate }) {
               Как это работает
             </button>
           </div>
-          <div className="hero-stats">
-            <div className="stat">
-              <b>10k+</b>
-              <span>Проверенных автомобилей</span>
-            </div>
-            <div className="stat-sep" aria-hidden="true" />
-            <div className="stat">
-              <b>98%</b>
-              <span>Точность расчетов</span>
-            </div>
-          </div>
         </div>
         <div className="hero-art" aria-hidden="false">
           <HeroArt />
