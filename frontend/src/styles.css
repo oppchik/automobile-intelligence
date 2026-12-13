@@ -798,3 +798,7 @@ header,nav,footer,.stepper,.results-top,.calc-wrap,.fin-side,.fin button,.result
 .results>section,.results>.note,.results>div:not([class]),.advisor-settings{display:none!important}
 .results .card{padding:16px!important;break-inside:auto}
 }
+.hero-photo{width:165%;margin:-8% 0 -8% -32%;-webkit-user-drag:none;user-select:none;pointer-events:none}
+@media(max-width:1023px){.hero-photo{width:120%;margin:0 0 0 -10%}}
+.hero-art{position:relative;z-index:0}
+:has(>.hero-art)>:not(.hero-art){position:relative;z-index:1}

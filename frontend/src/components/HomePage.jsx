@@ -33,7 +33,7 @@ const MODULES = [
 ];
 
 function HeroArt() {
-  return <img className="hero-photo" src={heroCar} alt="Audi RS5 Avant" />;
+  return <img className="hero-photo" src={heroCar} alt="Audi RS5 Avant" draggable={false} />;
 }
 
 export default function HomePage({ onNavigate }) {

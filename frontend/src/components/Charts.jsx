@@ -159,8 +159,8 @@ export function TimelineChart({ advice }) {
           return (
             <g key={k}>
               <path d={path} fill="none" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round"
-                strokeDasharray={k === "repair_keep" ? undefined : "6 5"} style={{ stroke: LINE_COLORS[k] }} />
-              {k === "repair_keep" && points.map((p) => (
+                style={{ stroke: LINE_COLORS[k] }} />
+              {points.map((p) => (
                 <circle key={p.year} cx={x(p.year)} cy={y(p[k])} r={4} style={{ fill: LINE_COLORS[k] }}>
                   <title>{`${p.year === 0 ? "Сейчас" : `Через ${p.year} г.`}: ${fmt(p[k])}`}</title>
                 </circle>
