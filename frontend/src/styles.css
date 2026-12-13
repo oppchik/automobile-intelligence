@@ -701,8 +701,52 @@ input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-in
 .rep-bar i{display:block;height:100%;border-radius:6px;background:#f97316}
 .rep-card--repair .rep-bar i{background:#22c55e}
 .rep-card--keep .rep-bar i{background:var(--brand)}
-.dash{color:#fff}
-.dash header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px}
-.dash-row{display:grid;grid-template-columns:2fr 1fr 1.5fr 1fr;gap:12px;padding:14px 0;border-top:1px solid #2a2a2d;align-items:center}
-.dash .link-btn{align-self:flex-start;margin-top:12px;color:#fff}
-@media(max-width:600px){.dash-row{grid-template-columns:1fr 1fr}}
+.rep-h{color:#fff;margin:8px 0 16px}
+.rep-card--sell.rep-card--best{border-color:#f97316}
+.dk .recommend{background:#171718;border:1px solid #3a3a3d;color:#fff}
+.dk .recommend.repair{border-color:#22c55e}
+.dk .recommend.inspect{border-color:#f59e0b}
+.picked{--ink:#fff;--muted:#9ca3af;background:#0f2a1f;color:#fff}
+.picked .link-btn{color:#fca5a5}
+.dk input,.dk select,.dk textarea,.dk input:focus,.dk select:focus{color:#fff;background-color:#222224;border-color:#3a3a3d}
+.dk input:focus,.dk select:focus{border-color:var(--brand)}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input[type="checkbox"]:focus-visible,input[type="radio"]:focus-visible{outline:3px solid #f97316;outline-offset:2px}
+.fin,.dash{color:#fff}
+.fin h1,.dash h1{margin:0 0 4px;text-transform:uppercase}
+.fin>p,.dash p{margin:0 0 20px;color:#9ca3af}
+.fin-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+.fin-main,.fin-side,.dash-main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.fin-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.fin-row,.dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.fin-chart{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:16px;text-align:center}
+.fin-chart div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:12px}
+.fin-chart i{display:block;border-radius:8px 8px 0 0;background:#2c2c2f}
+.fin-chart i.on{background:var(--brand)}
+.fin-advice{background:var(--brand);border-color:var(--brand)}
+.fin-advice small,.fin-advice span{color:#fff}
+.fin-actions{display:flex;flex-wrap:wrap;gap:8px}
+.fin-actions button{border:0;border-radius:12px;padding:10px 16px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.fin-actions button[aria-pressed="true"]{background:var(--brand)}
+.fin-actions .fin-white{background:#fff;color:var(--brand)}
+.fin-preview{display:flex;flex-direction:column;align-items:center;gap:12px;padding:56px 24px;border-radius:12px;background:#2c2c2f}
+.fin-preview b{color:#f87171;font-size:28px}
+.fin-preview i{width:70%;height:6px;border-radius:6px;background:#4b4b50}
+.dash{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.dash-nav{display:flex;flex-direction:column;gap:8px}
+.dash-nav>button{text-align:left;border:0;border-left:3px solid transparent;border-radius:10px;padding:12px 14px;background:none;color:#9ca3af;font:inherit;font-weight:600;cursor:pointer}
+.dash-nav>button.on{border-left-color:var(--brand);background:#171718;color:#fff}
+.dash-nav small{overflow-wrap:anywhere}
+.dash header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.dash .rep-grid{margin:0}
+.dash svg{width:100%;height:44px}
+.dash polygon{fill:rgba(34,197,94,.14)}
+.dash polyline{fill:none;stroke:#22c55e;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.dash-row{display:grid;grid-template-columns:2fr 1fr 1.5fr 1fr auto;gap:12px;padding:14px 0;border-top:1px solid #2a2a2d;align-items:center}
+.dash-row>div{display:flex;flex-direction:column}
+.dash-status.repair{color:#4ade80}
+.dash-status.sell{color:#fbbf24}
+.dash .link-btn{color:#fff}
+@media(max-width:767px){.fin-grid,.dash{grid-template-columns:1fr}.dash-row{grid-template-columns:1fr 1fr}}
+@media print{body *{visibility:hidden}.fin,.fin *{visibility:visible}.fin{position:absolute;left:0;top:0;width:100%}.fin-actions,.fin-side{display:none}.fin-grid{grid-template-columns:1fr}.fin,.fin *{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.dash .rep-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:767px){.dash .rep-grid{grid-template-columns:1fr}}

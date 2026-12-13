@@ -1,6 +1,6 @@
 import { IconCheck } from "./icons.jsx";
 
-export const STEPS = ["Автомобиль", "Повреждения", "Смета", "Рынок", "Отчет"];
+export const STEPS = ["Автомобиль", "Повреждения", "Смета", "Отчет"];
 
 export default function Stepper({ current, reachable, onStep }) {
   return (
@@ -9,7 +9,7 @@ export default function Stepper({ current, reachable, onStep }) {
         const n = i + 1;
         const done = n < current;
         const active = n === current;
-        const clickable = done && n <= reachable;
+        const clickable = !active && n <= reachable;
         const cls = "step" + (active ? " is-active" : "") + (done ? " is-done" : "");
         return (
           <li key={label} style={{ display: "contents" }}>

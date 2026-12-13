@@ -14,6 +14,16 @@ import { load, save } from "./lib/storage.js";
 export default function App() {
   const [active, setActive] = useState("home");
   const [marketInfo, setMarketInfo] = useState(null);
+
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) e.target.blur();
+      else setActive("home");
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [catalog, setCatalog] = useState(null);
   const [history, setHistory] = useState(() => load("ai_history", []));
   const [watchList, setWatchList] = useState(() => load("ai_watchlist", []));
@@ -138,7 +148,7 @@ export default function App() {
           <HomePage onNavigate={setActive} />
         </section>
         <section className={"tab-panel" + (active === "calc" ? " on" : "")}>
-          <CalcPage onMarket={setMarketInfo} catalog={catalog} onSaveHistory={saveHistory} offline={offline} prefill={recalc} onHome={() => setActive("home")} selectedParts={selectedParts} onRemovePart={(key) => setSelectedParts((items) => items.filter((item) => item.key !== key))} />
+          <CalcPage active={active === "calc"} onHistory={() => setActive("history")} onMarket={setMarketInfo} catalog={catalog} onSaveHistory={saveHistory} offline={offline} prefill={recalc} onHome={() => setActive("home")} selectedParts={selectedParts} onRemovePart={(key) => setSelectedParts((items) => items.filter((item) => item.key !== key))} />
         </section>
         <section className={"tab-panel" + (active === "parts" ? " on" : "")}>
           <div className="page-wrap">
@@ -190,6 +200,7 @@ export default function App() {
                 onAuth={handleAuth}
                 onLogout={handleLogout}
                 onOpenHistory={() => setActive("history")}
+                onRecalc={recalcFromHistory}
               />
             </div>
           </div>

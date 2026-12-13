@@ -5,7 +5,8 @@ import { MAX_PHOTOS, preparePhoto } from "../lib/preparePhotos.js";
 import * as api from "../lib/api.js";
 import { Card, Field, Segmented } from "./ui.jsx";
 import Stepper from "./Stepper.jsx";
-import Report from "./Report.jsx";
+import Report, { Advice } from "./Report.jsx";
+import { load, save } from "../lib/storage.js";
 import CarMap from "./CarMap.jsx";
 import {
   IconPin, IconQr, IconInfo, IconBack, IconNext, IconCheck, IconUpload, IconClose, IconPlus, IconBulb, IconCalc,
@@ -20,24 +21,25 @@ const DECISION_ICON = { repair: "✓", sell: "○", inspect: "!" };
 const DAMAGE_TYPES = ["Царапины", "Вмятины", "Разбито стекло", "Трещины", "Сколы", "Нарушение геометрии"];
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
 
-export default function CalcPage({ onMarket, catalog, onSaveHistory, offline, prefill, selectedParts = [], onRemovePart, onHome }) {
+export default function CalcPage({ active, onHistory, onMarket, catalog, onSaveHistory, offline, prefill, selectedParts = [], onRemovePart, onHome }) {
   const brands = catalog.brands;
   const regions = catalog.regions;
   const conditions = catalog.conditions;
   const damageCategories = catalog.damage_categories;
 
-  const [step, setStep] = useState(1);
-  const [brand, setBrand] = useState("");
-  const [model, setModel] = useState("");
-  const [year, setYear] = useState("");
-  const [mileage, setMileage] = useState("");
-  const [region, setRegion] = useState("");
-  const [vin, setVin] = useState("");
-  const [condition, setCondition] = useState("good");
+  const [draft] = useState(() => load("ai_calc_draft", {}));
+  const [step, setStep] = useState(draft.result ? draft.step ?? 1 : Math.min(draft.step ?? 1, 2));
+  const [brand, setBrand] = useState(draft.brand ?? "");
+  const [model, setModel] = useState(draft.model ?? "");
+  const [year, setYear] = useState(draft.year ?? "");
+  const [mileage, setMileage] = useState(draft.mileage ?? "");
+  const [region, setRegion] = useState(draft.region ?? "");
+  const [vin, setVin] = useState(draft.vin ?? "");
+  const [condition, setCondition] = useState(draft.condition ?? "good");
   const [errors, setErrors] = useState({});
-  const [description, setDescription] = useState("");
-  const [categories, setCategories] = useState([]);
-  const [types, setTypes] = useState([]);
+  const [description, setDescription] = useState(draft.description ?? "");
+  const [categories, setCategories] = useState(draft.categories ?? []);
+  const [types, setTypes] = useState(draft.types ?? []);
   const [photos, setPhotos] = useState([]);
   const [photoFiles, setPhotoFiles] = useState([]);
   const [photoError, setPhotoError] = useState("");
@@ -51,11 +53,11 @@ export default function CalcPage({ onMarket, catalog, onSaveHistory, offline, pr
   const classifyRef = useRef(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [variantIndex, setVariantIndex] = useState(1);
-  const [years, setYears] = useState(2);
-  const [scenarios, setScenarios] = useState(null);
-  const [estimate, setEstimate] = useState(null);
+  const [result, setResult] = useState(draft.result ?? null);
+  const [variantIndex, setVariantIndex] = useState(draft.variantIndex ?? 1);
+  const [years, setYears] = useState(draft.years ?? 2);
+  const [scenarios, setScenarios] = useState(draft.scenarios ?? null);
+  const [estimate, setEstimate] = useState(draft.estimate ?? null);
   const [market, setMarket] = useState(null);
 
   const integrated = applySelectedParts(estimate, selectedParts);
@@ -89,7 +91,30 @@ export default function CalcPage({ onMarket, catalog, onSaveHistory, offline, pr
     return () => { cancelled = true; };
   }, [result, estimate, selectedParts, variantIndex]); // eslint-disable-line
 
-  const pendingModel = useRef(null);
+  const pendingModel = useRef(draft.model || null);
+
+  useEffect(() => {
+    save("ai_calc_draft", { step, brand, model, year, mileage, region, vin, condition, description, categories, types, variantIndex, years, result, scenarios, estimate });
+  }, [step, brand, model, year, mileage, region, vin, condition, description, categories, types, variantIndex, years, result, scenarios, estimate]);
+
+  useEffect(() => {
+    if (!active) return undefined;
+    function onKey(e) {
+      const tag = e.target.tagName;
+      if (e.key === "Escape") {
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") e.target.blur();
+        else if (step > 1) setStep(step - 1);
+        else return;
+        e.preventDefault();
+      } else if (e.key === "Enter" && !e.repeat && (tag === "INPUT" || tag === "SELECT") && e.target.type !== "file") {
+        e.preventDefault();
+        if (step === 1) goNext();
+        else if (step === 2) handleCalculate();
+      }
+    }
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
   const [autoRun, setAutoRun] = useState(0);
 
   useEffect(() => {
@@ -298,7 +323,7 @@ export default function CalcPage({ onMarket, catalog, onSaveHistory, offline, pr
 
   return (
     <div className="page-wrap">
-      <Stepper current={step} reachable={2} onStep={setStep} />
+      <Stepper current={step} reachable={result && !loading ? 4 : brand && model && year && mileage && region ? 2 : 1} onStep={setStep} />
 
       {step === 1 && (
         <div className="page-narrow">
@@ -482,6 +507,22 @@ export default function CalcPage({ onMarket, catalog, onSaveHistory, offline, pr
           )}
         </div>
       )}
+
+      {step === 3 && !loading && result && scenarios && (
+        <div className="calc-wrap">
+          <button type="button" className="btn btn--xl" onClick={() => setStep(4)}>Итоговый отчет</button>
+        </div>
+      )}
+
+      {step === 4 && result && scenarios && (
+        <div className="page-mid">
+          <Report
+            result={mvpResult} scenarios={scenarios} variant={mvpResult.variants[variantIndex]}
+            amounts={integrated.estimate?.variants?.[variantIndex]?.amounts}
+            onHistory={onHistory} onRestart={() => setStep(1)}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -502,7 +543,7 @@ function ResultView({ result, scenarios, estimate, market, variantIndex, onVaria
         <div className="offline-banner">● Офлайн-режим: сервер расчётов недоступен, показаны данные локального движка</div>
       )}
 
-      <Report result={result} scenarios={s} variant={variant} amounts={estimate?.variants?.[variantIndex]?.amounts} years={years} />
+      <Advice scenarios={s} years={years} />
 
       <Card>
         <span className={`badge badge-${severityLevel}`}><i className="dot" />Повреждения: {severityName}</span>

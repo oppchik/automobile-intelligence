@@ -9,7 +9,7 @@ const MODES = [
 ];
 
 
-export default function AccountPage({ user, items = [], onNewCalc, offline, onAuth, onLogout, onOpenHistory }) {
+export default function AccountPage({ user, items = [], onNewCalc, onRecalc, offline, onAuth, onLogout, onOpenHistory }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -41,7 +41,7 @@ export default function AccountPage({ user, items = [], onNewCalc, offline, onAu
   }
 
   if (user) {
-    return <Dashboard user={user} items={items} offline={offline} onLogout={onLogout} onOpenHistory={onOpenHistory} onNewCalc={onNewCalc} />;
+    return <Dashboard user={user} items={items} offline={offline} onLogout={onLogout} onOpenHistory={onOpenHistory} onNewCalc={onNewCalc} onRecalc={onRecalc} />;
   }
 
   return (
